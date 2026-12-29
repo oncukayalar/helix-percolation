@@ -7,7 +7,8 @@
   "creators": [
     {
       "name": "Kayalar, Öncü",
-      "affiliation": "Independent Researcher"
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0007-8281-4647"
     }
   ],
   "description": "Exact number-conserving discrete photon transport on sparse 2D holographic boundary shells with a 64-tick Gaussian-integer phase clock, minimal optimal-transport routing, spin-1 polarization and entanglement, percolation decoherence, sub-wavelength waveguide cutoffs, emergent sparse-graph 1/r gravitational lensing, 90 machine-checked Lean 4.35.0 proofs, Z3 overflow checks, 80-digit mpmath integrals, standalone C99 2D Yee Maxwell FDTD solvers, and Paper I LaTeX manuscript.",
