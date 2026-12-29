@@ -1,5 +1,7 @@
 # helix-percolation
 
+**Preprint:** [doi:10.5281/zenodo.25764573](https://doi.org/10.5281/zenodo.25764573) · **Software & Proofs Archive:** [doi:10.5281/zenodo.25764451](https://doi.org/10.5281/zenodo.25764451) · **Visual Guide:** [docs/visual_paper_guide.md](docs/visual_paper_guide.md)
+
 Most simulations of light fill empty 3D space with grids of floating-point numbers and smooth sine waves. Yet real light arrives as indivisible photons, one click at a time, and the holographic principle suggests that the information inside a 3D region lives on its enclosing 2D surface rather than its empty volume.
 
 This project explores how much of massless optics and weak-field gravity survives when those two clues are taken literally. Everything runs in exact whole-number arithmetic on hollow 2D boundary shells, with zero floating-point math, zero Fourier transforms, and strict one-in, one-out photon conservation (Rule #0). Opening a second identical slit doubles total detected light to 2.0000× by steering photons out of 0× dark valleys into 4× bright peaks, without deleting particles or rescaling peaks.
@@ -85,7 +87,7 @@ The standalone verifier checks Lean 4 automatically via PATH or ~/.local/bin/lea
 ## Where to Read Next and Repository Layout
 
 - **Plain-language visual walkthrough of Paper I (11 animations, 9 plots/boards, 7 diagrams):** [docs/visual_paper_guide.md](docs/visual_paper_guide.md)
-- **Full academic manuscript and 600-DPI figures (20 pages, 40 references):** [paper/main.pdf](paper/main.pdf), [paper/main.tex](paper/main.tex), and [paper/make_arxiv_figures.py](paper/make_arxiv_figures.py)
+- **Full academic manuscript and 600-DPI figures (20 pages, 40 references):** [Zenodo Preprint (10.5281/zenodo.25764573)](https://doi.org/10.5281/zenodo.25764573), [paper/main.pdf](paper/main.pdf), [paper/main.tex](paper/main.tex), and [paper/make_arxiv_figures.py](paper/make_arxiv_figures.py)
 
 | Path | Contents |
 | :--- | :--- |
@@ -99,4 +101,4 @@ The standalone verifier checks Lean 4 automatically via PATH or ~/.local/bin/lea
 
 Additional deep-dive reports: [docs/holographic_stage0_trilemma_and_tournament.md](docs/holographic_stage0_trilemma_and_tournament.md), [docs/holographic_optical_scaling_stages_1_to_3.md](docs/holographic_optical_scaling_stages_1_to_3.md), [docs/two_branch_duality_and_milestone5_audit.md](docs/two_branch_duality_and_milestone5_audit.md), and [docs/holographic_2d_surface_phase_and_guard_gates.md](docs/holographic_2d_surface_phase_and_guard_gates.md).
 
-Released under the [MIT License](LICENSE). Permanently archived on Zenodo at [10.5281/zenodo.25764451](https://doi.org/10.5281/zenodo.25764451), with citation metadata in [CITATION.cff](CITATION.cff).
+Released under the [MIT License](LICENSE). Preprint published at [10.5281/zenodo.25764573](https://doi.org/10.5281/zenodo.25764573) and software archived at [10.5281/zenodo.25764451](https://doi.org/10.5281/zenodo.25764451), with citation metadata in [CITATION.cff](CITATION.cff).

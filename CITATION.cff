@@ -22,3 +22,17 @@ keywords:
   - sorkin-parameter
   - quantum-optics
   - lean4
+preferred-citation:
+  type: article
+  title: "Discrete Integer Optics and Sparse-Graph 1/r Gravity: Holographic Boundary Shells, Phase Rigidity, and Emergent Transport"
+  doi: "10.5281/zenodo.25764573"
+  url: "https://doi.org/10.5281/zenodo.25764573"
+  year: 2026
+  month: 12
+  publisher:
+    name: "Zenodo"
+  authors:
+    - given-names: "Öncü"
+      family-names: "Kayalar"
+      email: "okayalar@proton.me"
+      affiliation: "Independent Researcher"

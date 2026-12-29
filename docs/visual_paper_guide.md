@@ -303,4 +303,4 @@ flowchart TD
 
 ## Code, Data, and Formal Verification Availability
 
-All code, 10 reproducible datasets, 90 Lean 4 proofs, Z3 overflow scripts, and standalone C99 Maxwell wave solvers are MIT-licensed and ready for public GitHub and Zenodo release. For the full academic text, equations, and figure/animation generators, see [paper/main.pdf](../paper/main.pdf), [paper/main.tex](../paper/main.tex), [paper/make_arxiv_figures.py](../paper/make_arxiv_figures.py), and [scripts/make_visual_guide_anims.py](../scripts/make_visual_guide_anims.py).
+All code, 10 reproducible datasets, 90 Lean 4 proofs, Z3 overflow scripts, and standalone C99 Maxwell wave solvers are MIT-licensed and archived on Zenodo ([10.5281/zenodo.25764451](https://doi.org/10.5281/zenodo.25764451)), accompanying the published preprint ([10.5281/zenodo.25764573](https://doi.org/10.5281/zenodo.25764573)). For the full academic text, equations, and figure/animation generators, see [paper/main.pdf](../paper/main.pdf), [paper/main.tex](../paper/main.tex), [paper/make_arxiv_figures.py](../paper/make_arxiv_figures.py), and [scripts/make_visual_guide_anims.py](../scripts/make_visual_guide_anims.py).
