@@ -1,0 +1,26 @@
+{
+  "title": "Discrete Integer Optics and Sparse-Graph 1/r Gravity: Holographic Boundary Shells, Phase Rigidity, and Emergent Transport",
+  "version": "0.1.0",
+  "publication_date": "2026-12-29",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Kayalar, Öncü",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "description": "Exact number-conserving discrete photon transport on sparse 2D holographic boundary shells with a 64-tick Gaussian-integer phase clock, minimal optimal-transport routing, spin-1 polarization and entanglement, percolation decoherence, sub-wavelength waveguide cutoffs, emergent sparse-graph 1/r gravitational lensing, 90 machine-checked Lean 4.35.0 proofs, Z3 overflow checks, 80-digit mpmath integrals, standalone C99 2D Yee Maxwell FDTD solvers, and Paper I LaTeX manuscript.",
+  "keywords": [
+    "holographic principle",
+    "emergent gravity",
+    "discrete physics",
+    "photon-number conservation",
+    "Gaussian integers",
+    "optimal transport",
+    "percolation",
+    "Sorkin parameter",
+    "quantum optics",
+    "Lean 4"
+  ]
+}

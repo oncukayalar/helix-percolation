@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, datasets, or formal proofs, please cite it as below."
+title: "Discrete Integer Optics and Sparse-Graph 1/r Gravity: Holographic Boundary Shells, Phase Rigidity, and Emergent Transport"
+version: "0.1.0"
+date-released: "2026-12-29"
+license: "MIT"
+repository-code: "https://github.com/oncukayalar/helix-percolation"
+authors:
+  - given-names: "Öncü"
+    family-names: "Kayalar"
+    email: "okayalar@proton.me"
+    affiliation: "Independent Researcher"
+keywords:
+  - holographic-principle
+  - emergent-gravity
+  - discrete-physics
+  - photon-number-conservation
+  - gaussian-integers
+  - optimal-transport
+  - percolation
+  - sorkin-parameter
+  - quantum-optics
+  - lean4

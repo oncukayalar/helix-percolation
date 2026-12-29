@@ -1,0 +1,502 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\makeatletter
+\def\@begintheorem#1#2{\trivlist\item[\hskip \labelsep{\bfseries #1\ #2.}]\itshape}
+\def\@opargbegintheorem#1#2#3{\trivlist\item[\hskip \labelsep{\bfseries #1\ #2\ (#3).}]\itshape}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.82}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\renewcommand{\texttt}[1]{{\normalfont\ttfamily\def\_{\char95\allowbreak}#1}}
+
+\title{\textbf{Discrete Integer Optics and Sparse-Graph 1/r Gravity}\\
+\large Holographic Boundary Shells, Phase Rigidity, and Emergent Transport}
+\author{\"Onc\"u Kayalar\\
+\small Independent Researcher\\
+\small \texttt{okayalar@proton.me}}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Continuum wave optics and general relativity are usually formulated on real-number fields filling dense three-dimensional space, yet light is detected as indivisible quanta and the holographic principle suggests that the degrees of freedom inside a volume scale with its bounding surface. Here we ask how much of the physics of massless light can be formulated in exact integer arithmetic on sparse two-dimensional boundary shells, without floating-point continua, Fourier transforms, or particle loss. Enforcing strict one-in, one-out photon conservation establishes two general structural bounds: purely combinatorial path-counting and cyclotomic rules cannot reproduce physical multi-slit diffraction and vanishing third-order interference without a rank-2 phase rotor, and coherent two-slit interference requires rerouting at least $V/\pi$ of photons ($31.24\%$ on our benchmark at visibility $V = 0.987$, versus a $56.44\%$ total-variation bound for non-crossing inverse-CDF trajectories). Pairing a 64-tick Gaussian-integer clock with optimal-transport routing on hollow $O(L_{\mathrm{box}}^2)$ optical boundary shells and a localized sparse-graph gravity solver reproduces circular Airy diffraction, Hong--Ou--Mandel coalescence, Bell--CHSH nonlocality, percolation decoherence, sub-wavelength waveguide cutoffs, and emergent $1/r$ gravitational lensing and quantum erasure in exact integer arithmetic, audited by machine-checked Lean~4 proofs and Maxwell FDTD simulations.
+\end{abstract}
+
+\noindent\textbf{Keywords:} holographic principle, emergent gravity, discrete physics, photon-number conservation, Gaussian integers, optimal transport, percolation, Sorkin parameter, quantum optics, waveguide cutoff.
+
+\section{Introduction}
+\label{sec:intro}
+
+A central goal of theoretical physics is to build minimal, robust models of reality and determine which macroscopic laws emerge on their own rather than being inserted by hand. Continuum wave optics and field theory describe light with extraordinary precision, yet they rest on an expansive mathematical framework: uncountably infinite real numbers assigned to every point of a dense three-dimensional bulk. Two deeply rooted physical ideas motivate a leaner discrete formulation \citep{BialynickiBirula1994,tHooft2016}. First, electromagnetic radiation is detected as indivisible quanta, one photon at a time. Second, the \emph{holographic principle} \citep{Bekenstein1973,tHooft1993,Susskind1995} implies that the physical degrees of freedom inside a three-dimensional region scale with the area of its enclosing surface rather than its bulk volume.
+
+This work tests how far those two ideas can be combined inside one strictly conserved discrete architecture. Specifically, we ask how much of the observable physics of massless spin-1 light can be captured in exact integer arithmetic on sparse $O(L_{\mathrm{box}}^2)$ optical boundary shells, without floating-point continua, Fourier transforms, or particle deletion, and whether a stationary $1/r$ gravitational potential can emerge on a localized sparse lattice graph around a hollow source shell.
+
+To make the test non-trivial, we enforce strict \emph{photon-number conservation} at every plane. When a uniform beam illuminates an opaque screen, opening a second identical slit doubles the transmitted flux exactly ($N_{L\cup R} = 2N_L$), even as the detector screen develops dark interference zeros where a single slit would have been bright. In discrete or particle-based simulations, dark fringes are often produced indirectly by deleting particles that land in destructive regions (rejection sampling), renormalizing every trial to a single click, or rescaling the final histogram to unit peak. Although those shortcuts recover familiar fringe envelopes, they conceal whether the microscopic rule actually conserves quanta when the aperture geometry changes. In a strictly number-conserving model, dark fringes must be empty solely because conserved photons are redirected into $4\times$ constructive peaks, obeying a closed pushforward ledger:
+\begin{equation}
+  N_{\mathrm{beam}} = N_{\mathrm{refl}} + N_{\mathrm{blocked}} + N_{\mathrm{tx}}, \qquad
+  N_{\mathrm{detected}} + N_{\mathrm{outside}} = N_{\mathrm{tx}}, \qquad
+  N_{\mathrm{rejected}} = N_{\mathrm{stuck}} = 0,
+  \label{eq:ledger}
+\end{equation}
+accounting respectively for reflected, mask-blocked, transmitted, screen-detected, outside-window, rejection-deleted, and unrouted (stuck) photons. On flux-complete closed screens where every transmitted ray is captured, $N_{\mathrm{outside}} = 0$ and $N_{\mathrm{detected}} = N_{\mathrm{tx}}$ identically; whenever an intermediate mask or optical element sits between source and screen, Eq.~\eqref{eq:ledger} closes sequentially at each plane.
+
+Our line of inquiry grew out of statistical mechanics and disordered media, in particular invasion percolation and pinned interfaces with inertia \citep{WilkinsonWillemsen1983,KayalarErzan1999}, where local kinetic persistence continuously interpolates between branched critical percolation sponges and quasi-one-dimensional ballistic paths. That crossover led us to ask whether conserved, threshold-driven discrete fronts could also generate wave interference and gravitational refraction. Investigating that question systematically exposes both sharp mathematical obstructions and rich emergent behavior, organized around three questions:
+\begin{enumerate}
+  \item \textbf{Minimal structure of wave phase:} Why do phase-free combinatorial counts and even optimal root-of-unity cancellation rules fail multi-slit optics, and what minimal integer phase structure resolves those failures while preserving vanishing third-order Sorkin interference \citep{Sorkin1994,Sinha2010}?
+  \item \textbf{Minimal microscopic rearrangement:} Given conserved single-slit and double-slit counts, what is the smallest fraction of individual photons that \emph{must} change destination when a second slit opens, and how does this optimal-transport bound compare with non-crossing inverse-CDF / Bohmian trajectories \citep{Bohm1952,Philippidis1979,Kocsis2011}?
+  \item \textbf{Unified integer optics and emergent $1/r$ gravity:} Once exact conservation and a Gaussian-integer clock operate on $O(L_{\mathrm{box}}^2)$ hollow optical shells, can spin-1 polarization, two-photon coalescence, Bell--CHSH nonlocality, bond-percolation decoherence \citep{BroadbentHammersley1957,StaufferAharony1994}, thick sub-wavelength waveguides, and refractive lensing across an emergent stationary $1/r$ potential from a localized sparse-graph source shell all work inside one unified integer architecture?
+\end{enumerate}
+
+The paper develops the framework and answers each question in turn. Section~\ref{sec:method} presents our methodology: the non-circular falsification protocol, exact integer quota apportionment, the $L_{\mathrm{box}}/6$ hollow-shell geometry, the 64-tick Gaussian-integer clock and discrete chord propagator, and the offline verification stack. Section~\ref{sec:phase} establishes the positivity and Galois phase-rigidity obstructions and clarifies what geometric information lives on a 2D boundary. Section~\ref{sec:transport} proves the minimal-rerouting optimal-transport theorem ($V/\pi$; $31.24\%$ on our benchmark). Section~\ref{sec:helix} demonstrates 3D diffraction and $512\times 512$ Airy rings on $O(L_{\mathrm{box}}^2)$ boundary shells. Sections~\ref{sec:spin1}--\ref{sec:unification} extend the integer engine to spin-1 polarization, entanglement, emergent $1/r$ gravity on diluted sparse graphs, bond-percolation decoherence, thick sub-wavelength waveguides benchmarked against Yee Maxwell FDTD, and curved-space vector quantum erasure. Section~\ref{sec:discussion} summarizes the broader lessons for discrete modeling and states the model's scope boundaries explicitly.
+
+\section{Methodology: Falsification, Shells, and Integer Clocks}
+\label{sec:method}
+
+When constructing a discrete model of physical phenomena, the chief methodological hazard is circularity: smuggling in continuous Fourier transforms, floating-point trigonometric tables, or prescribed bulk inverse-square potentials merely echoes what was put in. Our methodology therefore rests on four explicit safeguards: non-circular optical falsification, holographic boundary sparsity, exact integer arithmetic, and independent offline verification.
+
+\subsection{Falsification Protocol and Exact Integer Apportionment}
+
+Every candidate transport rule is evaluated on a canonical double-slit benchmark (wavelength $\lambda = 1.0$, slit width $a = 2.5\lambda$, separation $d = 10\lambda$, propagation distance $L = 200\lambda$, closed screen $[-224\lambda, +224\lambda]$ across 448 bins) against six falsification criteria:
+\begin{enumerate}
+  \item \textbf{Simultaneous versus alternating slits:} Opening both slits simultaneously must yield fringes whose fitted wavelength matches $\lambda$ within $\pm 5\%$ against a coarse-matched Poisson null ($p < 0.01$), whereas alternating one slit at a time must reproduce the incoherent sum $P_L + P_R$.
+  \item \textbf{No cross-shot memory:} Interference contrast must already appear in the first 25 photons launched into independent fresh chambers, excluding history-dependent or pilot-field accumulation across shots.
+  \item \textbf{Arrival-interval invariance:} Fringe visibility must be independent of arbitrarily long delays between consecutive photons.
+  \item \textbf{Unequal-slit asymmetry:} Doubling one slit width ($a_L = 5\lambda$, $a_R = 2.5\lambda$ at separation $d = 15\lambda$, $L = 200\lambda$) must produce the finite-width Fresnel central visibility ($V \approx 0.896$, versus $0.800$ for infinitely narrow 2:1 slits) and reverse the fringe contrast sign between inner and outer regions.
+  \item \textbf{Three-slit additivity:} A far-field three-slit grating must exhibit principal maxima consistent with finite-slit diffraction (ideal $9\times$; finite-slit benchmark $8.19\times$ within $[7.5, 10.5]$), dark orders at $\pm 1/3$ and $\pm 2/3$, and negligible third-order Sorkin interference $\kappa_3$.
+  \item \textbf{Opaque-strip diffraction:} A narrow opaque obstacle (Young's hair) must produce a bright diffraction line inside its geometric shadow.
+\end{enumerate}
+
+Converting unnormalized Gaussian-integer intensities $W_i = |\Psi_i|^2 \in \mathbb{Z}_{\ge 0}$ at detector bins $i = 1, \dots, n_{\mathrm{bins}}$ into exact conserved photon counts $q_i$ with $\sum_i q_i = N_{\mathrm{tx}}$ is handled deterministically by exact integer Hamilton largest-remainder apportionment. Letting $W_{\mathrm{tot}} = \sum_i W_i$, each bin receives floor quota $\lfloor N_{\mathrm{tx}} W_i / W_{\mathrm{tot}} \rfloor$, and the remaining $N_{\mathrm{tx}} - \sum_i \lfloor N_{\mathrm{tx}} W_i / W_{\mathrm{tot}} \rfloor$ photons are assigned one each to the bins with largest exact integer remainders $(N_{\mathrm{tx}} W_i) \bmod W_{\mathrm{tot}}$ (breaking ties mirror-symmetrically). Across the codebase, shot-by-shot photon arrival streams are generated by three distinct stateless mechanisms matched to each physical test: (i) for fixed-horizon conserved batch runs ($N_{\mathrm{tx}}$ shots), a deterministic affine coprime golden-ratio stride $(j_0 + k\,\mathrm{stride}) \bmod N_{\mathrm{tx}}$ visits each of the $N_{\mathrm{tx}}$ quota slots exactly once, guaranteeing exact finite-horizon closure $\sum_i q_i = N_{\mathrm{tx}}$; (ii) for the fresh-chamber first-25 shot independence test, genuine i.i.d.\ sampling with replacement draws independently from the $2^{24}$-quantized probability table (using deterministic \texttt{splitmix64} integer hashes in the compiled core); and (iii) for live per-shot bond percolation and curved-stage routing (Section~\ref{sec:unification}), a 4-round 60-bit Feistel bijection on $[0, 2^{60})$ truncated to 24 bits acts as a stateless counter-mode integer PRNG producing independent with-replacement bond thresholds and cluster tickets. Note that enforcing $N_{\mathrm{outside}} = 0$ on a narrow truncated detector window ($< 75\lambda$) artificially folds photons that miss the finite screen back onto the captured bins, causing mask-dependent boundary clipping; flux-complete windows ($\ge 75\lambda$) avoid this truncation artifact.
+
+\subsection{Holographic Boundary Geometry and Area-Law Sparsity}
+
+Standard three-dimensional wave solvers discretize empty space on dense $O(L_{\mathrm{box}}^3)$ volumetric grids, which are both memory-intensive and structurally at odds with area-law scaling. Throughout this paper we denote the discrete lattice cell spacing by $a_0$ (with optical wavelength $\lambda = 4\,a_0$; in the companion software repository $a_0$ is written as port-pitch unit $\ell_P$, not the physical Planck length). An optical stage allocates only physical boundary elements: non-overlapping hollow $3\times 3\times 3$ cubic bricks (edge $3\,a_0$), each built from 26 outer shell cells enclosing 1 unallocated core cell and exposing 54 surface tiles. Empty space between apertures, obstacles, and detectors is never allocated; photons cross the void via direct boundary-to-boundary chords.
+
+The hollow-brick scale sits near the geometric crossover of a bounding cube of edge $L_{\mathrm{box}}$ lattice cells. Comparing total cube volume $L_{\mathrm{box}}^3$ to its outer surface tile count $6 L_{\mathrm{box}}^2$ places the surface-to-volume crossover at $L_{\mathrm{box}} = 6$: below $L_{\mathrm{box}} = 6$, surface tiles outnumber total cells ($5^3 = 125 < 6\cdot 5^2 = 150$), and at $L_{\mathrm{box}} = 6$ they are equal ($216 = 216$). Similarly, the strict interior cell count $(L_{\mathrm{box}} - 2)^3$ overtakes $6 L_{\mathrm{box}}^2$ at $L_{\mathrm{box}} = 11$ ($9^3 = 729 > 726$), tied to $L_{\mathrm{box}} = 6$ by the exact algebraic identity
+\begin{equation}
+  6(L_{\mathrm{box}} - 2)^3 = (L_{\mathrm{box}} - 6)(6 L_{\mathrm{box}}^2) + 24(3 L_{\mathrm{box}} - 2),
+  \label{eq:l6}
+\end{equation}
+so $(L_{\mathrm{box}} - 2)^3 / (6 L_{\mathrm{box}}^2) = (L_{\mathrm{box}} - 6)/6 + O(1/L_{\mathrm{box}})$. Defining the holographic load factor $c_H \equiv N_{\mathrm{active}} / (6 L_{\mathrm{box}}^2)$, our open optical stages are constructed to stay strictly beneath the holographic occupancy ceiling $\min(1, 6/L_{\mathrm{box}})$ with $c_H < 1.0$, so active volume fraction decays as $O(1/L_{\mathrm{box}})$ and empty space costs zero memory and zero runtime.
+
+\subsection{The 64-Tick Gaussian-Integer Clock and Discrete Chord Propagator}
+
+To track optical phase along each chord without floating-point sines, cosines, or rounding drift, we construct a 64-tick discrete circle directly inside the ring of Gaussian integers $\mathbb{Z}[i]$. Starting from $z_0 = 1 + i$ and four small integer generators,
+\begin{equation}
+  g_0 = 29 + 12i, \qquad g_1 = 5 + i, \qquad g_2 = 61 + 6i, \qquad g_3 = 61 + 3i,
+  \label{eq:gens}
+\end{equation}
+each quadrant index $b \in \{0,\dots,15\}$ with most-significant-bit-first binary digits $b = 8 b_0 + 4 b_1 + 2 b_2 + b_3$ multiplies $z_0$ by $g_j$ when $b_j = 1$ or by its conjugate $\overline{g_j}$ when $b_j = 0$, followed by the four exact quadrant rotations $i^q$ ($q = 0,1,2,3$) to define tick $c = 16q + b \in \{0, \dots, 63\}$. Because conjugation preserves squared modulus, all 64 phase vectors $\tau(c) = P_c + i Q_c \in \mathbb{Z}[i]$ lie on a single \emph{exact} integer circle:
+\begin{equation}
+  P_c^2 + Q_c^2 = 717{,}777{,}104{,}200 \qquad (c = 0, \dots, 63).
+  \label{eq:circle}
+\end{equation}
+This clock satisfies exact quarter-turn ($\tau((c+16) \bmod 64) = i\,\tau(c)$), half-wave ($\tau((c+32) \bmod 64) = -\tau(c)$), mirror ($\tau(63-c) = \overline{\tau(c)}$), strict convexity ($\det(\tau(c),\tau(c+1)) > 0$), zero-mean, and isotropic second-moment symmetries. Combining Machin's identity $(5+i)^4(239-i) = 114{,}244(1+i)$ for $g_1$ ($1.046\;\mathrm{mrad}$) with analogous rational tangent-of-power bounds for $g_0, g_2, g_3$ ($0.542\;\mathrm{mrad}$) certifies that its cumulative angular deviation from the half-tick-shifted uniform grid $2\pi(c + 1/2)/64$ (the grid required by mirror symmetry) is strictly below $1.588\;\mathrm{mrad}$.
+
+Evaluating Euclidean chord lengths and Rayleigh--Sommerfeld I (RS1) diffraction weights uses strictly integer arithmetic. Scaling spatial coordinates so one optical wavelength spans $\Lambda_{\mathrm{fp}}$ fixed-point units, the integer chord length $r_{ia} = \mathrm{isqrt}(\Delta x^2 + \Delta y^2 + \Delta z^2)$ between open aperture port $a \in \mathcal{A}$ and detector bin $i$ maps directly to a clock tick and Q10 integer RS1 amplitude weight:
+\begin{align}
+  c_{ia} &= \left\lfloor \frac{64\,(r_{ia} \bmod \Lambda_{\mathrm{fp}})}{\Lambda_{\mathrm{fp}}} \right\rfloor, \qquad
+  w_{ia} = \begin{cases}
+    \bigl\lfloor 2^{10}(L_{\mathrm{fp}}/r_{ia})^{3/2} \bigr\rfloor & \text{(2D)},\\
+    \bigl\lfloor 2^{10}(L_{\mathrm{fp}}/r_{ia})^{2} \bigr\rfloor & \text{(3D)},
+  \end{cases} \nonumber\\
+  \Psi_i &= \sum_{a \in \mathcal{A}} w_{ia}\,\tau(c_{ia}) \in \mathbb{Z}[i], \qquad
+  W_i = |\Psi_i|^2.
+  \label{eq:propagator}
+\end{align}
+Here $L_{\mathrm{fp}}$ denotes the fixed-point axial aperture-to-screen separation $\Delta z$ (so $L_{\mathrm{fp}}/r_{ia} = \cos\theta$), computed together with its integer square root via Q28 fixed-point ratios and $\mathrm{isqrt}$ without floating-point ops; $|w_{ia}|^2$ thus reproduces the flat-screen RS1 intensity factors $\cos^3\theta$ (2D) and $\cos^4\theta$ (3D) combining obliquity with $1/r$ or $1/r^2$ spreading. For high-flux chord sums where intermediate squares could exceed signed 64-bit bounds, amplitudes below $2^{59}$ are split in base $2^{30}$ into shift-free 120-bit two-limb integers $(hi, lo)$ so arithmetic stays exact and overflow-free.
+
+\subsection{Offline Verification and Independent Continuum Referees}
+
+Every module and claim is audited by a four-layer offline verification suite: (1) static abstract-syntax-tree (AST) allowlist and zero-float Numba typemap checks across all five integer core modules, augmented by raw LLVM intermediate-representation (IR) scans across all 33 public compiled kernels (56 \texttt{@njit} functions including private helpers) of the two newest cores—15 public kernels in the live waveguide-percolation core (which replaces Numba's legacy \texttt{np.argsort} with pure-int64 Shellsort; scanned for the 6 primary float opcodes in pytest and verified independently across all 13 float opcodes plus \texttt{float}/\texttt{double} types) and 18 public kernels in the capstone unification core (which uses pure-int64 selection and is scanned continuously across all 13 float opcodes plus \texttt{float}/\texttt{double} types; the earliest core's \texttt{np.argsort} Hamilton helper emits float-conversion IR ops internally); (2) 90 public sorry-free Lean~4.35.0 declarations \citep{Lean42021} across five proof modules depending only on standard axioms, certifying unique core algebraic identities (conservation, rotor symmetry, Galois-breaking, TV optimality, Sorkin bilinearity, and circular-pore invariance) together with per-milestone regression lemmas (with the clock angle bound certified via \texttt{decide} on the exact rational tangent bound, relying on $|\theta| \le |\tan\theta|$); (3) mutant-checked Z3 SMT proofs \citep{Z32008} certifying pre-arithmetic signed 64-bit overflow bounds alongside deterministic Hypothesis property fuzzing; and (4) independent continuum referees—80-digit \texttt{mpmath} diffraction integrals and unclamped C99 2D Yee Maxwell FDTD solvers \citep{Yee1966,TafloveHagness2005}—that share no code with the integer engine.
+
+\section{Phase Rigidity, Cyclotomic Bounds, and Boundary Geometry}
+\label{sec:phase}
+
+Before adopting an internal phase clock as a necessary primitive, we first test whether purely combinatorial path counts, geometric projections, or classical percolation fronts can already reproduce multi-slit interference under Eq.~\eqref{eq:ledger}.
+
+\begin{theorem}[Positivity Exclusion]
+\label{thm:positivity}
+Let $P_{\mathcal{S}}(x) \ge 0$ be a continuous (or discrete-binned) unnormalized flux density for aperture mask $\mathcal{S}$ obeying $\int P_{\mathcal{S}}(x)\,dx = N_{\mathcal{S}}$, and define the two-slit cross term $C_{LR}(x) = P_{L\cup R}(x) - P_L(x) - P_R(x)$. At any dark fringe $x_d$ where $P_{L\cup R}(x_d) = 0$ and $(P_L + P_R)(x_d) > 0$, the cross term is strictly negative: $C_{LR}(x_d) = -(P_L + P_R)(x_d) < 0$. Moreover, exact photon-number doubling for two identical slits imposes
+\begin{equation}
+  \int C_{LR}(x)\,dx = 0,
+  \label{eq:cross_zero}
+\end{equation}
+forcing compensating positive constructive regions ($C_{LR} > 0$) whenever destructive zeros occur.
+\end{theorem}
+
+Theorem~\ref{thm:positivity} immediately excludes all additive or mask-monotone positive-measure models ($C_{LR} \ge 0$), including raw positive path counts, Crofton line counts, Bernoulli percolation \citep{BroadbentHammersley1957,StaufferAharony1994}, and mask-monotone invasion-percolation fronts \citep{WilkinsonWillemsen1983,KayalarErzan1999}. Nonlinear phase-free redirection rules (such as funnels or XOR masks) can produce negative cross terms locally, yet fail the multi-slit and alternating-shutter falsification criteria (Table~\ref{tab:tourn}).
+
+Adding a third slit tightens the constraint further. Sorkin's third-order interference parameter \citep{Sorkin1994},
+\begin{equation}
+  \kappa_{3,i}(A, B, C) \equiv I_{ABC,i} - I_{AB,i} - I_{BC,i} - I_{AC,i} + I_{A,i} + I_{B,i} + I_{C,i}, \qquad
+  |\kappa_3|_{\mathrm{flux}} \equiv \frac{\sum_i |\kappa_{3,i}|}{\sum_i I_{ABC,i}},
+  \label{eq:sorkin}
+\end{equation}
+isolates genuine three-way interference beyond pairwise sums and vanishes identically under Born's rule \citep{Sinha2010}. (To maintain one uniform convention across the paper, all normalized three-slit residuals in Tables~\ref{tab:tourn} and~\ref{tab:bench} and Sections~\ref{sec:phase}--\ref{sec:unification} are reported on the exact $|\kappa_3|_{\mathrm{flux}}$ scale of Eq.~\eqref{eq:sorkin}, converting the companion repository's Stage-0 baseline dataset pair-sum denominator $\sum(I_{AB}+I_{BC}+I_{AC}) = 2\sum I_{ABC}$ by its exact factor of $2$.) In the Fraunhofer far field, vanishing $\kappa_3$ together with rank-1 purity, aperture translation covariance, and harmonic-analysis positivity \citep{ReedSimon1975,BornWolf1999,Goodman2017} forces the detection density into the squared-modulus Fourier form $P_{\mathcal{S}}(x) = c(x)\left|\int_{\mathcal{S}} e^{i k_x y}\,dy\right|^2$. Evaluating this interference without floating-point PDEs requires a rank-2 real $\mathrm{SO}(2)$ clock hand rotating by $2\pi r/\lambda$ along each chord.
+
+\subsection{Cyclotomic \texorpdfstring{$\{2,3,5\}$}{\{2,3,5\}} Reduction and the Galois Obstruction}
+
+One might still hope to approximate destructive interference purely combinatorially, by cancelling pairs, triangles, and pentagons of paths whose integer ticks sum to zero without embedding amplitudes in the complex plane. By Lam--Leung's classification of vanishing sums of roots of unity \citep{LamLeung2000}, simple antipodal ($\mathbb{Z}_2$ or $\mathbb{Z}_4$) pairing cannot cancel odd-numbered sums, leaving bright peaks where three-slit and five-slit gratings must vanish.
+
+To test the practical and theoretical ceiling of combinatorial cancellation, we implemented an exact 60-tick cyclotomic reducer permitting order-free $\{2,3,5\}$-gon cancellations (strides $\{30,20,12\}$). Because $\gcd(30,20,12) = 2$, the optimal residual decomposes into two independent $2\times 3\times 5$ cosets solved by a totally unimodular bipartite $K_{5,3}$ integer program whose linear relaxation equals the exact integer optimum (whereas greedy sequential cancellation can stall even on a 9-chord configuration that cancels completely under exact linear programming). Moving from path merging to antipodal pairing and then to the optimal $\{2,3,5\}$ reducer yields clear partial improvements (Table~\ref{tab:tourn} and Fig.~\ref{fig:1}(a)--(e)): the single-slit first side lobe falls from $10.85\%$ to $5.86\%$ (compared with $4.72\%$ for exact $\operatorname{sinc}^2$), the $512^2$ first Airy ring drops from $3.34\%$ to $2.04\%$ (exact: $1.75\%$), and dark notches appear at the exact three-slit ($1/3, 2/3$) and five-slit ($1/5, 2/5$) grating orders.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_interference_and_conservation.png}
+\caption{Number-conserving double-slit diffraction and the phase-rigidity hierarchy. (a)--(c) Locked raw photon counts for the $\mathrm{SO}(2)$ phase rotor ($a = 2.5\lambda$, $d = 10\lambda$, $L = 200\lambda$; central $[-140, 140]\lambda$ view of the $[-224, 224]\lambda$ closed screen): opening both slits doubles total flux identically ($N = 2{,}000 \to 4{,}000$), evacuating dark zeros into constructive peaks while alternating one-at-a-time shuttering (slate dots) reproduces the incoherent sum $L + R$ (amber dashes). (d) Single-slit side lobes at $a = 6\lambda$ plotted against true $u = a\sin\theta/\lambda$ (zoomed to $0$--$16\%$ to resolve side lobes), showing the progression from antipodal pairing to $\{2,3,5\}$ cyclotomic cancellation (dashed teal) and exact $\operatorname{sinc}^2(u)$ agreement (dashed charcoal drawn on top) for the $\mathrm{SO}(2)$ rotor. (e) Far-field three-slit grating scan: antipodal pairing stays bright at orders $1/3$ and $2/3$, cyclotomic cancellation produces pinched Galois notches, and only the $\mathrm{SO}(2)$ rotor recovers smooth quadratic zeros.}
+\label{fig:1}
+\end{figure}
+
+Despite these gains, the cyclotomic reducer fails unequal-slit contrast inversion and breaks Sorkin additivity badly, giving $|\kappa_3|_{\mathrm{flux}} = 0.3315$ compared with $0.0023$ for the $\mathrm{SO}(2)$ rotor. The obstruction is algebraic:
+
+\noindent\begin{minipage}{\textwidth}
+\begin{proposition}[Galois Twin-Phasor Obstruction]
+Let $\mathbf{n} = (n_0, \dots, n_{59}) \in \mathbb{Z}_{\ge 0}^{60}$ be a nonnegative 60-tick chord histogram with ring image $z(\mathbf{n}) = \sum_{c=0}^{59} n_c \zeta_{60}^c \in \mathbb{Z}[\zeta_{60}]$ and Galois embeddings $\sigma_j(z) = \sum_{c} n_c e^{2\pi i j c / 60}$ for $\gcd(j, 60) = 1$, and let $U_{\mathrm{cyclo}}(\mathbf{n})$ denote the minimum unmatched chord count (amplitude proxy) attainable by order-free root-of-unity cancellations. Because every vanishing sum of $60$th roots of unity is preserved under $c \mapsto j c \pmod{60}$, the reduced amplitude obeys
+\begin{equation}
+  U_{\mathrm{cyclo}}(\mathbf{n}) \ge \max_{\gcd(j,60)=1} |\sigma_j(z(\mathbf{n}))|,
+  \label{eq:galois}
+\end{equation}
+with squared intensity $U_{\mathrm{cyclo}}(\mathbf{n})^2 \ge \max_{\gcd(j,60)=1} |\sigma_j(z(\mathbf{n}))|^2$, unavoidably superposing seven conjugate pairs of unphysical Galois twin phasors ($\varphi(60)/2 - 1 = 7$, since $\sigma_{60-j} = \overline{\sigma_j}$). In particular, $U_{\mathrm{cyclo}}$ violates the parallelogram law: for orthogonal unit ticks $1 = \zeta_{60}^0$ and $i = \zeta_{60}^{15}$ (with $-i = \zeta_{60}^{45}$), $U_{\mathrm{cyclo}}(1+i)^2 + U_{\mathrm{cyclo}}(1+\zeta_{60}^{45})^2 = 2^2 + 2^2 = 8 \ne 2(1^2 + 1^2) = 4$, forbidding $\kappa_3 = 0$.
+\end{proposition}
+\end{minipage}
+
+Empirically on the far-field three-slit grating (Fig.~\ref{fig:1}(e)), these superposed Galois twins pinch the first grating zero $7.5\times$ narrower than physical diffraction (and the second zero $1.75\times$ narrower). By contrast, the Gaussian-integer clock in Eq.~\eqref{eq:circle} breaks Galois twin-phasor symmetry explicitly ($|\tau(0)+\tau(1)|^2 = 2{,}864{,}180{,}809{,}360 \ne 6{,}741{,}723{,}664 = |\tau(0)+\tau(31)|^2$) and satisfies every optical falsification test simultaneously (Fig.~\ref{fig:1}(a)--(c)).
+
+\subsection{Holographic 2D Boundary-Chord Duality}
+
+Even with a rank-2 phase rotor in place, an open geometric question remains: how much of three-dimensional propagation can be represented purely on the enclosing 2D boundary $\partial\Omega$, without allocating any interior bulk cells? Measuring distributional discrepancies via total variation $\mathrm{TV}(p, q) \equiv \frac{1}{2}\sum_i |p_i - q_i|$, three geometric stress tests locate the exact dividing line:
+
+\begin{table}[tbp]
+\centering
+\caption{Comparison of strictly number-conserving transport rules across optical falsification tests (all enforcing exact $2.000\times$ equal-slit flux doubling). Six additional phase-free baselines (Gaussian null, fractal mask, boundary funnel, inverse-square lattice funnel, 2D XOR rule, and vernier polytope fold) likewise fail simultaneous criteria (the inverse-square lattice funnel passes basic double-slit and three-slit checks but fails unequal-slit inversion and Young's hair). Only the rank-2 $\mathrm{SO}(2)$ phase rotor passes all tests.}
+\label{tab:tourn}
+\footnotesize
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{@{}lccccrrrc@{}}
+\toprule
+Transport Rule & Alt.\ Shutter & $V_{\mathrm{MLE}}$ & $\lambda_{\mathrm{MLE}}/\lambda$ & Unequal Slits & 3-Slit Zero & $|\kappa_3|_{\mathrm{flux}}$ & $a=6\lambda$ Lobe~1 & $512^2$ Ring~1 \\
+\midrule
+Positive path-merge count & Fail & 0.175 & 1.027 & Fail & 0.122 & 0.1200 & -- & 1.98\%$^{\dagger}$ \\
+Antipodal $\mathbb{Z}_2$ pairing & Pass & 0.633 & 1.000 & Fail & 0.716 & 0.2669 & 10.85\% & 3.34\% \\
+$\{2,3,5\}$ cyclotomic reducer & Pass & 0.650 & 1.000 & Fail & 0.302 & 0.3315 & 5.86\% & 2.04\% \\
+Signed $\mathbb{Z}[\zeta_{60}]$ sum & Pass & 0.791 & 1.008 & Fail & 0.112 & 0.1032 & 5.70\% & -- \\
+$\mathrm{SO}(2)$ phase rotor & Pass & \textbf{0.987} & \textbf{1.000} & \textbf{Pass} & \textbf{0.027} & \textbf{0.0023} & \textbf{4.65\%} & \textbf{1.75\%} \\
+\midrule
+Exact scalar optics & Pass & 1.000 & 1.000 & Pass & 0.000 & 0.0000 & 4.72\% & 1.75\% \\
+\bottomrule
+\end{tabular}
+\vspace{0.15em}
+\begin{flushleft}
+\footnotesize
+$^{\dagger}$Dominated by a $1.90\%$ uncancelled background floor with no dark-ring extinction; en-dashes indicate no distinct side-lobe minimum for monotone path-merge and 1D-only baseline evaluation for signed $\mathbb{Z}[\zeta_{60}]$. Here $V_{\mathrm{MLE}}$ and $\lambda_{\mathrm{MLE}}$ denote the maximum-likelihood fitted fringe visibility and wavelength, and $|\kappa_3|_{\mathrm{flux}}$ is evaluated from exact allowances via Eq.~\eqref{eq:sorkin}. For the $\mathrm{SO}(2)$ phase rotor, unequal slits recover central visibility $V_{\mathrm{ctr}} = 0.90$ and contrast sign flip ($+0.41 \to -0.48$), and Young's hair casts $2.12\%$ shadow flux ($C_{\mathrm{sh}} = +0.32$).
+\end{flushleft}
+\end{table}
+\begin{itemize}
+  \item \textbf{Role of extrinsic curvature:} Rolling a local tangent frame across $\partial\Omega$ using both intrinsic tile distances and extrinsic dihedral fold angles $(g_{ab}, K_{ab})$ reconstructs 3D Euclidean chords bit-identically with zero interior bulk cells. Relying on \emph{intrinsic} 2D distances alone ($g_{ab}$, such as Archimedes' spherical-cap relation $A_{\mathrm{cap}} = \pi \cdot \mathrm{chord}^2$, accurate to $8.5\times 10^{-14}\lambda$ on a rigid sphere) fails under isometric bending: indenting a sphere's south cap by $\alpha = 0.6\;\mathrm{rad}$ leaves every intrinsic skin distance unchanged ($\max|\Delta g| = 0$) yet shifts the true chord by $-34.92\lambda$ ($\mathrm{TV} = 0.246$, rejected at $p = 0.005$ with $4{,}000$ photons). Rigid prolate spheroids (semi-axis ratio $100{:}100{:}110$, error $-13.38\lambda$), origami hinges ($\mathrm{TV} = 0.874$), and isometric 21-edge polyhedra sharing identical edge lengths ($\mathrm{TV} = 0.443$) fail in the same way.
+  \item \textbf{Fixed-wavelength scale sensitivity:} Uniformly doubling all apparatus dimensions ($2\times$ homothety) at fixed wavelength $\lambda = 1.0$ doubles $k\cdot\mathrm{chord}$ ($2.000\times$, lifting the fringe count by $1.857\times$). Purely topological Gauss--Bonnet holonomy and scale-locked wavelengths $\lambda \propto R$ leave the accumulated phase unchanged ($1.000\times$) and fail to detect this rescaling.
+  \item \textbf{Wide-angle obliquity and isotropy:} Incorporating pure-integer Rayleigh--Sommerfeld I (RS1) flat-screen intensity factors ($\cos^3\theta$ in 2D, giving $0.12497$ vs.\ exact $0.125$ at $60^\circ$; $\cos^4\theta$ in 3D, giving $0.06250$ at $60^\circ$) agrees with continuous wide-angle RS1 diffraction across $0^\circ$--$71.6^\circ$ to $\mathrm{TV} = 0.0028$ ($\sin\theta$ error $0.0029$), whereas paraxial Fresnel tiles fail at $\mathrm{TV} = 0.4316$. Sampling circular apertures along a pure-integer golden-angle sunflower spiral reduces 32-sector Airy anisotropy on a $256^2$ screen to $0.78\%$, compared with $51.95\%$ (taxicab) and $60.23\%$ (Chebyshev) grid metrics.
+\end{itemize}
+Taken together, these tests draw a clear boundary: full 3D Euclidean chord geometry resides strictly on the 2D boundary $(g_{ab}, K_{ab})$, whereas optical interference requires two additional physical ingredients, a fixed wavelength scale $\lambda$ and a rotating rank-2 clock hand.
+
+\section{Minimal Optimal-Transport Rerouting}
+\label{sec:transport}
+
+Suppose an experiment yields exact conserved integer counts $q_{L,i}$, $q_{R,i}$, and $q_{B,i}$ at every detector bin $i$ for the left slit, right slit, and both slits open ($B = L\cup R$), satisfying $\sum_i q_{L,i} = \sum_i q_{R,i} = N_{\mathrm{single}}$ and $\sum_i q_{B,i} = N_B = 2 N_{\mathrm{single}}$. These counts raise a concrete microscopic question: how many individual photons actually have to change destination when a second slit opens?
+
+In one dimension, a widely studied trajectory construction enforces non-crossing (inverse-CDF) streamlines—the geometry realized by Bohmian trajectories for a coherent reflection-symmetric pure state \citep{Bohm1952,Philippidis1979,Kocsis2011}—confining every photon originating from the left slit to the left half of the screen. Forcing that static 1D non-crossing map across regimes creates an artificial \emph{midline wall}: even on a completely incoherent sum ($P_B = P_L + P_R$, where full-configuration-space Bohmian trajectories with orthogonal which-way states would cross the midline freely), static non-crossing labeling incurs a total-variation midline-wall lower bound of $\mathrm{TV}_L = 43.60\%$ (with a mean shift of $1.11$ fringe spacings) simply because the two single-slit envelopes overlap across $x = 0$.
+
+To determine the irreducible microscopic rearrangement required solely by photon-number conservation, we introduce a discrete optimal-transport coupling \citep{Villani2003} called \emph{Keep-and-Slide}. At each bin $i$, we retain
+\begin{equation}
+  \mathrm{keep}_i = \min(q_{L,i} + q_{R,i},\; q_{B,i})
+  \label{eq:keep}
+\end{equation}
+photons at their single-slit destinations—partitioning retained labels proportionally to $(q_{L,i}, q_{R,i})$ via largest-remainder rounding with mirror-symmetric tie-breaking so $\mathrm{keep}_{s,i} \le q_{s,i}$—and transport only the leftover excess $(q_{L,i} + q_{R,i} - q_{B,i})_+$ to nearby deficit bins $(q_{B,i} - q_{L,i} - q_{R,i})_+$ via monotone matching in $O(n_{\mathrm{bins}})$ exact integer operations.
+
+\begin{theorem}[Minimal Rerouting and Midline Wall Bounds]
+\label{thm:transport}
+Consider any finite set of detector bins carrying nonnegative integer single-slit counts $(q_{L,i}, q_{R,i})$ and double-slit count $q_{B,i}$ satisfying $\sum_i q_{L,i} = \sum_i q_{R,i} = N_{\mathrm{single}}$ and $\sum_i q_{B,i} = N_B = 2 N_{\mathrm{single}}$, with normalized distributions $\bar{P}_{L+R,i} = (q_{L,i}+q_{R,i})/N_B$ and $\bar{P}_{B,i} = q_{B,i}/N_B$. For any slit-preserving integer transport plan $\pi_{s,ij} \ge 0$ ($s \in \{L, R\}$) with row marginals $\sum_j \pi_{s,ij} = q_{s,i}$, routed destination marginals $b_{s,j} = \sum_i \pi_{s,ij}$ obeying $b_{L,j} + b_{R,j} = q_{B,j}$, and total displaced photon count $N_{\mathrm{moved}} = \sum_{s \in \{L,R\}} \sum_{i \ne j} \pi_{s,ij}$:
+\begin{enumerate}
+  \item Every bin obeys $|b_{L,i} - q_{L,i}| + |b_{R,i} - q_{R,i}| \ge |(q_{L,i} + q_{R,i}) - q_{B,i}|$. Because each displaced photon leaves one excess bin and enters one deficit bin, $N_{\mathrm{moved}}$ is bounded below by
+  \begin{equation}
+    N_{\mathrm{moved}} \ge \frac{1}{2}\sum_i |q_{L,i} + q_{R,i} - q_{B,i}| = N_B\,\mathrm{TV}(\bar{P}_{L+R}, \bar{P}_B).
+    \label{eq:nmoved}
+  \end{equation}
+  \item Sign-aligned Keep-and-Slide attains equality at every bin and globally, is simultaneously optimal in total variation (TV) and in 1D Wasserstein-1 ($W_1$) distance for the combined unlabeled transport $q_L + q_R \to q_B$, and moves zero photons whenever $q_{B,i} = q_{L,i} + q_{R,i}$.
+  \item Conversely, let $q_{L,\mathrm{left}}$ and $b_{L,\mathrm{left}}$ denote the left-half-screen sums of $q_{L,i}$ and $b_{L,i}$ (and symmetrically $q_{R,\mathrm{right}}, b_{R,\mathrm{right}}$ on the right half). Whenever the single-slit envelope crosses the symmetry plane ($q_{L,\mathrm{left}} < N_{\mathrm{single}}$), any non-crossing rule forcing $b_{L,\mathrm{left}} = N_{\mathrm{single}}$ incurs strictly positive displacement $N_{\mathrm{moved},L} \ge b_{L,\mathrm{left}} - q_{L,\mathrm{left}} = N_{\mathrm{single}} - q_{L,\mathrm{left}} > 0$ (and under mirror symmetry $q_{R,\mathrm{right}} = q_{L,\mathrm{left}}$ with $b_{R,\mathrm{right}} = N_{\mathrm{single}}$, total $N_{\mathrm{moved}} \ge 2(N_{\mathrm{single}} - q_{L,\mathrm{left}})$) even without interference.
+\end{enumerate}
+\end{theorem}
+
+The gap between the two constructions is substantial (Table~\ref{tab:transport_models}). In the ideal far-field limit of visibility $V$, minimal rerouting approaches the universal asymptotic bound $V/\pi$ ($1/\pi \approx 31.83\%$ at $V = 1$). On our canonical benchmark ($a = 2.5\lambda, d = 10\lambda, L = 200\lambda, V = 0.9873$, $N_{\mathrm{single}} = 10^6$ photons per slit), coherent double-slit interference requires rerouting only $T_{\min} = N_{\mathrm{moved}}/N_B = 31.24\%$ of photons (close to $V/\pi \approx 0.3143$), leaving $68.76\%$ stationary, with an all-photon $W_1$ mean shift of $0.1133$ fringe spacings ($0.3626$ fringe spacings averaged over moved photons alone, central shift $\le 0.35$ spacings). By contrast, non-crossing inverse-CDF / Bohmian trajectories incur a continuum-invariant total-variation bound of $\mathrm{TV}_L = 56.44\%$ and an all-photon mean shift of $1.47$ fringe spacings (changing discrete bin indices for $99.97\%$ of photons at 448-bin resolution). Reducing the coherence length $\xi$ in the $\mathrm{SO}(2)$ phase rotor smoothly lowers both visibility and optimal-transport rerouting toward zero (Table~\ref{tab:coherence_sweep}), recovering a Bell-shaped incoherent envelope while keeping total flux locked at $2.000\times$.
+
+\begin{table}[tbp]
+\centering
+\caption{Minimal optimal-transport rerouting ($T_{\min}$) versus static non-crossing (inverse-CDF / Bohmian) labeling at $N_{\mathrm{single}} = 10^6$ photons per slit on the canonical benchmark. Mean shifts are in fringe spacings $\Delta x$ averaged over all photons ($W_1$) and over moved photons alone; discrete bin-index changes (``Non-Cross Moved'') depend on bin width, whereas $T_{\min}$, $\mathrm{TV}_L$, and $W_1$ are continuum-invariant.}
+\label{tab:transport_models}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model ($N_{\mathrm{single}} = 10^6$) & Stationary & $T_{\min}$ & All-Photon $W_1$ ($\Delta x$) & Moved-Only ($\Delta x$) & Non-Cross $\mathrm{TV}_L$ & Non-Cross Moved \\
+\midrule
+$\mathrm{SO}(2)$ phase rotor & 68.76\% & 31.24\% & 0.1133 & 0.3626 & 56.44\% & 99.97\% \\
+$\{2,3,5\}$ cyclotomic & 73.57\% & 26.43\% & 0.2987 & 1.1300 & 55.50\% & 97.01\% \\
+Antipodal $\mathbb{Z}_2$ pairing & 74.83\% & 25.17\% & 0.2831 & 1.1244 & 54.15\% & 99.95\% \\
+Gaussian null & 99.98\% & 0.02\% & 0.0002 & 1.0544 & 43.60\% & 100.00\% \\
+Exact additive null & 100.00\% & 0.00\% & 0.0000 & 0.0000 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Continuous coherence-length crossover for the $\mathrm{SO}(2)$ phase rotor on the canonical double-slit screen at $N_{\mathrm{single}} = 2{,}000$ photons per slit. Total flux remains identically $2.000\times$ across all $\xi$; the small difference between $\mathrm{TV}_{\min} = 0.3165$ at $\xi = \infty$ (and $0.0090$ floor at $\xi = 1.25\lambda$) versus Table~\ref{tab:transport_models} reflects finite $N_{\mathrm{single}} = 2{,}000$ Hamilton rounding.}
+\label{tab:coherence_sweep}
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Coherence Length $\xi$ ($\lambda$) & Area Ratio & Fixed-Window Visibility & Minimal Reroute $\mathrm{TV}_{\min}$ & Single-Slit Excess Kurtosis \\
+\midrule
+$\infty$ (coherent) & $2.000\times$ & 0.979 & 0.3165 & $+4.09$ \\
+50.0 & $2.000\times$ & 0.813 & 0.2580 & $+4.09$ \\
+15.0 & $2.000\times$ & 0.363 & 0.1140 & $+3.42$ \\
+5.0 & $2.000\times$ & 0.025 & 0.0130 & $+2.72$ \\
+1.25 (Bell limit) & $2.000\times$ & 0.000 & 0.0090 & $-0.02$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discrete 3D Wave Optics on Sparse Holographic Shells}
+\label{sec:helix}
+
+Combining the 64-tick Gaussian-integer clock, Keep-and-Slide routing, and hollow $3\times 3\times 3$ boundary shells reproduces three-dimensional wave optics without floating-point arithmetic or volumetric grids.
+
+The active stage obeys area-law scaling directly. As Fig.~\ref{fig:2}(a) shows, the occupied 3D volume fraction falls with a log-log slope of $-1.007$ ($R^2 = 0.9999$ for $L_{\mathrm{box}} \ge 32$), staying strictly beneath the $\min(1, 6/L_{\mathrm{box}})$ holographic ceiling beyond $L_{\mathrm{box}} = 6$. Static memory scales with top-octave ($L_{\mathrm{box}} = 512$ to $1024$) surface exponent $L_{\mathrm{box}}^{1.956}$: at $L_{\mathrm{box}} = 1024$, the hollow-shell stage uses $3.03\times 10^6$ active cells ($6.01\;\mathrm{MB}$ static, $49.5\;\mathrm{MB}$ peak resident memory in decimal MB), compared with $1024^3 = 1.074\times 10^9$ voxels in a dense cubic grid. No dense $5\times 5\times 5$ block of cells is ever allocated, and expanding the empty void eightfold leaves runtime essentially unchanged ($99.9$ vs.\ $101.9\;\mu\mathrm{s}$, ratio $1.02\times$).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_sparsity_and_airy.png}
+\caption{Holographic spatial sparsity and 3D circular diffraction. (a) Active 3D volume fraction of the hollow cubic boundary-shell stage versus bounding-box edge $L_{\mathrm{box}}$ (slope $-1.007$ for $L_{\mathrm{box}} \ge 32$, $R^2 = 0.9999$), staying strictly beneath the $\min(1, 6/L_{\mathrm{box}})$ holographic ceiling beyond $L_{\mathrm{box}} = 6$, contrasted against a dense $O(L_{\mathrm{box}}^3)$ bulk grid. (b) Radial profile of a $512\times 512$, $10^7$-photon circular aperture rendered by the 64-tick Gaussian-integer phase rotor (zoomed to $0$--$6\%$ to resolve diffraction rings), closely matching the exact Bessel Airy profile $[2J_1(\pi u)/(\pi u)]^2$ (dashed charcoal).}
+\label{fig:2}
+\end{figure}
+
+Because each aperture port retains fixed spatial ownership independently of which slits are open, the unnormalized three-slit Sorkin combination Eq.~\eqref{eq:sorkin} vanishes bit-for-bit ($\kappa_3 = 0$) in both 64-bit and 120-bit arithmetic. Under exact-allowance normalization via Eq.~\eqref{eq:sorkin}, $|\kappa_3|_{\mathrm{flux}} = 0.00119 < 0.005$ (while the $2{,}000$-photon live-routed count histogram carries finite-sample Hamilton rounding noise of $0.0427$). Multi-hop 3D propagation across intermediate planes captures interior double-slit flux modulation $F(\gamma) = 1 + \cos\gamma$ across $\gamma \in \{\pi/2, \pi, 3\pi/2, 2\pi\}$ ($1.0012, 0.0263, 0.9813, 1.9674$), exact 3D axis-aligned bounding-box shielding (zero core leakage versus unnormalized integer core amplitude $3.35\times 10^7$ in the unshielded control), and the on-axis Arago--Poisson bright spot behind an opaque disc, recovering $I(0)/I_{\mathrm{open}} = 0.832$ (contrast $5.40\times$) in close agreement with 80-digit continuum Sommerfeld diffraction ($0.841$, radial RMSE $0.0047$).
+
+Scaling the apparatus across optical regimes with zero Fourier transforms recovers standard diffraction scaling quantitatively. Young fringe spacing scales as $d^{-0.995}$ and $L^{+0.998}$ ($R^2 = 1.0000$) with missing $m = \pm 3$ orders ($0.27\%$), single-slit widths scale as $a^{-1.020}$ with first and second side lobes at $4.73\%$ and $1.65\%$, and width-varied versus distance-varied Fresnel waists collapse onto a universal U-curve (maximum discrepancy $0.050$ on the reference rotor sweep, matching to identical discrete quantiles on the rescaled integer grid). In 3D, a $512\times 512$, $10^7$-photon circular aperture renders a clean Airy diffraction pattern in $0.54\;\mathrm{s}$ (Fig.~\ref{fig:2}(b)), matching the first dark zero ($u_1 = 1.213$ vs.\ $1.220$), first and second bright rings ($1.747\%$ and $0.413\%$ vs.\ $1.750\%$ and $0.416\%$), 32-sector anisotropy ($0.699\%$, slightly finer than the $256^2$ check in Section~\ref{sec:phase}), and $1/D$ scaling slope ($-1.0023$).
+
+\section{Spin-1 Polarization, Coalescence, and Entanglement}
+\label{sec:spin1}
+
+Massless photons are spin-1 quanta carrying two transverse polarization components. Promoting the discrete phase amplitude from a single Gaussian integer to a pair $\mathbf{\Psi} = (\psi_H, \psi_V) \in \mathbb{Z}[i]^2$ brings polarization optics, two-photon interference, and entangled correlations directly into exact integer arithmetic.
+
+A polarizing beam splitter oriented along any nonzero integer direction $(u, v) \in \mathbb{Z}^2 \setminus \{(0,0)\}$ maps the incoming field linearly to two orthogonal output ports,
+\begin{equation}
+  \psi_+ = u\psi_H + v\psi_V, \qquad \psi_- = -v\psi_H + u\psi_V,
+  \label{eq:pbs}
+\end{equation}
+automatically satisfying the Lagrange--Brahmagupta sum-of-squares conservation identity:
+\begin{equation}
+  |\psi_+|^2 + |\psi_-|^2 = (u^2 + v^2)\left(|\psi_H|^2 + |\psi_V|^2\right).
+  \label{eq:lagrange}
+\end{equation}
+
+\textbf{Polarization optics and 3D quantum erasure.} Across 49 symmetric Pythagorean analyzer angles ($10^5$ conserved photons), routed intensities reproduce Malus's law $\cos^2\theta$ to $R^2 = 1.000000$ (maximum probability deviation $3.45\times 10^{-6}$). Exact 16-tick quarter-wave plates show zero circular imbalance, two quarter-wave plates invert $+45^\circ$ into $-45^\circ$, and inserting a $+45^\circ$ polarizer between crossed $H$ and $V$ polarizers restores exactly $25{,}000$ of $100{,}000$ photons, with the remaining $50{,}000$ and $25{,}000$ accounted for in the blocked ledgers. Tagging the left and right slits with orthogonal $H$ and $V$ polarizations eliminates the interference cross term identically, reducing visibility from $0.942$ to $0.027$ and optimal-transport rerouting from $31.25\%$ to $0.025\%$. Projecting onto diagonal $\pm 45^\circ$ analyzers restores complementary fringe ($V = 0.942$) and anti-fringe ($V = 0.936$) patterns whose unnormalized raw integer weights sum identically to the marked envelope in both 1D and $128\times 128$ 3D geometries \citep{ScullyDruehl1982} (routed photon-count residual $\mathrm{TV} = 0.00024$). Mixing non-orthogonal slit polarizations $H=(1,0)$, $+45^\circ=(1,1)$, and $\mathrm{RCP}=(1,i)$ with incident flux weights $(1,2,2)$ matching the squared norms of the unnormalized basis vectors preserves exact raw $\kappa_3 = 0$ ($|\kappa_3|_{\mathrm{flux}} = 0.00234 < 0.005$).
+
+\textbf{Two-photon Hong--Ou--Mandel coalescence.} On a rational 50:50 beam splitter ($c^2 + s^2 = d^2$), symmetrized bosonic and antisymmetrized four-port amplitudes conserve pair counts identically \citep{HongOuMandel1987}. (For spin-1 photons, the antisymmetrized branch physically corresponds to pairs prepared in the antisymmetric polarization singlet $|\Psi^-\rangle$.) Under a broadband 16-wavelength chord delay spanning $0.80\lambda_0$ to $1.20\lambda_0$ around center wavelength $\lambda_0$ (Fig.~\ref{fig:3}(a,b)), identical symmetric bosons coalesce completely ($B(0) = 0.0000$, rebounding to $\ge 0.49$ beyond $\pm 4\lambda_0$), antisymmetric singlet pairs antibunch completely ($F(0) = 1.0000$), distinguishable photons stay flat at $0.5000$, and a $+0.75\lambda_0$ transverse arm mismatch matches the exact bosonic coincidence $0.1248$ ($0.12481$ analytic).
+
+\textbf{Entanglement and exclusion of efficiency loopholes.} For polarization-entangled pairs prepared in the symmetric Bell state $|\Phi^+\rangle = (|HH\rangle + |VV\rangle)/\sqrt{2}$ and sent down two distinct spatial arms (Alice: 96 bins, $160\lambda$; Bob: 128 bins, $220\lambda$), factorizing spatial envelopes into per-arm $2\times 2$ Gram matrices reduces storage by $27.4\times$ ($393{,}216\;\mathrm{B} \to 14{,}336\;\mathrm{B}$) with zero discrepancy. Choosing integer analyzer vectors $(1,0)$ and $(1,1)$ for Alice together with the Pythagorean pair $(12, 5)$ and $(12, -5)$ ($13^2 = 169$) for Bob yields the exact rational Pell convergent for the Bell--CHSH parameter \citep{Bell1964,CHSH1969,Tsirelson1980}:
+\begin{equation}
+  S = \frac{2(119 + 120)}{169} = \frac{478}{169} \approx 2.82840,
+  \label{eq:chsh}
+\end{equation}
+within $2.5\times 10^{-5}$ of Tsirelson's bound $2\sqrt{2} \approx 2.82843$, at $\eta = 100\%$ efficiency across $160{,}000$ conserved pairs ($40{,}000$ per CHSH setting; routed count $S = 2.82840$) with exact zero no-signaling drift in both maximally entangled and tilted states (Fig.~\ref{fig:3}(c); a product local-spinor control reaches only $S = 1.414$). Under Eq.~\eqref{eq:ledger}, a Pearle-type threshold efficiency-loophole local hidden-variable model \citep{Pearle1970} (filtering $|\cos 2(\phi - \theta)| \ge 0.30$), which reaches $S = 3.267 > 2\sqrt{2}$ only by discarding $15{,}516$ of $40{,}000$ pairs per setting ($\eta = 61.2\%$, or $62{,}064$ pairs across $160{,}000$ total), is strictly excluded. Consistent with Bell's theorem, spatial envelopes factor locally per arm while joint polarization correlations remain nonlocally coupled at the emission Gram root.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_hom_and_bell.png}
+\caption{Two-photon coalescence and Bell--CHSH nonlocality under strict photon-number conservation. (a) Broadband 16-wavelength Hong--Ou--Mandel delay scan showing complete bosonic bunching ($0.000$, solid blue circles) and antisymmetric singlet antibunching ($1.000$, dashed vermilion squares) relative to the $0.50$ distinguishable baseline. (b) Coincidence probability versus relative polarization mismatch angle $\theta$ (sharing y-scale and legend with panel (a)). (c) CHSH correlation parameter $S$: vertical dashed lines mark the classical LHV bound ($S = 2$, slate) and Tsirelson's bound ($2\sqrt{2} \approx 2.828$, teal). The two-arm Gram engine attains $S = 478/169 \approx 2.8284$ at $\eta = 100\%$ efficiency (versus $1.414$ for a factorized local-spinor control), whereas a Pearle-type threshold local hidden-variable control exceeds $2$ only by rejecting $38.8\%$ of pairs per setting.}
+\label{fig:3}
+\end{figure}
+
+\section{Emergent \texorpdfstring{$1/r$}{1/r} Gravity on Sparse Lattice Graphs}
+\label{sec:gravity}
+
+So far, photons have crossed flat empty space between boundary shells. A natural next question is whether gravitational light bending, Shapiro time delay, and gravitationally induced quantum interference can arise from local integer exchanges around a hollow 26-node source shell without prescribing an analytic $1/r$, $1/b$, or $\ln b$ potential inside the bulk.
+
+To test this, we embed a hollow 26-node $3\times 3\times 3$ source brick (central node omitted) inside a localized 6-neighbor compressed-sparse-row (CSR) lattice ball of radius $R_{\mathrm{ball}} = 34\,a_0$, storing only sorted 1D node keys ($164{,}516$ nodes at $0\%$ vacancy; $131{,}627$ nodes at $20\%$ dilution). Although the relaxation ball itself is locally volumetric ($O(R_{\mathrm{ball}}^3)$), embedding it inside the larger optical stage boxes ($L_{\mathrm{box}} = 200$ to $640\,a_0$) keeps overall stage occupancy strictly beneath the holographic bound ($c_H = 0.054$--$0.706 < 1.0$). In dimensionless lattice units ($a_0 = 1$), each node carries an integer activity $\Phi_i^n$ and conjugate momentum $\Pi_i^n$ evolved by a remainder-preserving damped symplectic-Euler (heavy-ball) relaxation update ($p/q = 1/4$; strictly symplectic when undamped) combining the symmetric graph Laplacian with a local outer-sphere Robin radiation boundary and a 16-step linear shell-source ramp $s_i^n = s_{0,i}\min(n, 16)$ ($s_{0,i} = 2^{24}$ on the 26 source-shell nodes, ramping to $2^{28}$ for $n \ge 16$, and $0$ elsewhere):
+\begin{equation}
+  (\Delta_{\mathrm{R}}\Phi^n)_i = \sum_{j \in \mathcal{N}(i)} (\Phi_j^n - \Phi_i^n) - \mathbb{I}_{i \in \partial B_R}\,\left\lfloor \frac{\Phi_i^n\, r_{\mathrm{out},i}}{\|\mathbf{x}_i\|^2} \right\rfloor_0,
+  \label{eq:robin_lap}
+\end{equation}
+\begin{equation}
+  \mathrm{num}_i^n = p\,(\Delta_{\mathrm{R}}\Phi^n)_i + s_i^n + \rho_i^n, \qquad
+  \delta_i^n = \left\lfloor \frac{\mathrm{num}_i^n}{q} \right\rfloor_0, \qquad
+  \rho_i^{n+1} = \mathrm{num}_i^n - q\,\delta_i^n,
+  \label{eq:symplectic_rem}
+\end{equation}
+\begin{equation}
+  \Pi_i^{n+1} = \left\lfloor \frac{15}{16}\left(\Pi_i^n + \delta_i^n\right) \right\rfloor_0, \qquad
+  \Phi_i^{n+1} = \Phi_i^n + \Pi_i^{n+1},
+  \label{eq:symplectic}
+\end{equation}
+where $\lfloor\cdot\rfloor_0$ truncates symmetrically toward zero, $\rho_i^n \in (-q, q)$ carries the exact signed truncation remainder, $\mathcal{N}(i)$ denotes the surviving in-ball 6-neighbors of node $i$, and for outer-boundary nodes $\partial B_R = \{i : \mathcal{O}_i \ne \emptyset\}$ with $\|\mathbf{x}_i\| \le R_{\mathrm{ball}}$, signed Cartesian unit steps $\mathbf{e}_k \in \{\pm\hat{\mathbf{x}}, \pm\hat{\mathbf{y}}, \pm\hat{\mathbf{z}}\}$, and missing outward neighbor set $\mathcal{O}_i = \{k : \|\mathbf{x}_i + \mathbf{e}_k\| > R_{\mathrm{ball}}\}$, $r_{\mathrm{out},i} = \sum_{k \in \mathcal{O}_i} (\mathbf{x}_i \cdot \mathbf{e}_k)$ discretizes the exterior radial $1/r$ radiation condition $\partial_n \Phi + (\hat{\mathbf{n}}\cdot\mathbf{x}/r^2)\Phi = 0$ (operating far above the truncation dead-zone $|\Phi_i^n| < \|\mathbf{x}_i\|^2/r_{\mathrm{out},i}$ at shell source scale $2^{24}$--$2^{28}$).
+
+This local integer rule produces two distinct regimes. Without damping, disturbances stay strictly inside the discrete causal light cone, with zero leakage past Manhattan distance $T-1$ and zero leakage into the absent core. Enabling $15/16$ momentum damping with the outer Robin boundary drains the secular DC build-up of closed no-flux boxes and drives the graph smoothly into a stationary $1/r$ equilibrium (Fig.~\ref{fig:4}(a)): on the full ($0\%$-vacant) graph at $T = 860$, radial activity traces slope $-0.985$ ($R^2 = 0.99984$, with $r\,\Phi_{\mathrm{norm}}(r)$ flat to within $1.02\%$ of its mean, $1.56\%$ peak-to-peak, across $r = 4$--$15\,a_0$). Randomly deleting $20\%$ or $30\%$ of the surrounding vacuum nodes still yields stationary $1/r$-like profiles with slightly steeper slopes $-1.082$ ($R^2 = 0.99962$; late-time drift falling from $0.588\%$ over $T = 560 \to 700$ to $0.188\%$ over $T = 700 \to 860$) and $-1.095$ ($R^2 = 0.99841$). Percolation theory explains both the survival and the steepening: all three site-occupation fractions ($p_{\mathrm{keep}} \in \{1.0, 0.80, 0.70\}$) lie well above the 3D simple-cubic site-percolation threshold $p_c \approx 0.3116$ \citep{StaufferAharony1994}, where effective-medium theory \citep{Kirkpatrick1973} preserves the macroscopic $1/r$ harmonic Green's function; however, because surviving outer boundary nodes drain linearly in $p_{\mathrm{keep}}$ while bulk percolation conductivity scales sublinearly ($\sigma_{\mathrm{eff}}(p_{\mathrm{keep}}) < p_{\mathrm{keep}}$), slight boundary over-drainage introduces a small negative offset $B < 0$ in $\Phi(r) \approx A/r + B$, steepening the finite-radius log-log slope and slightly lowering the outer tail at $b = 20\,a_0$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_emergent_gravity.png}
+\caption{Emergent weak-field refractive gravity on a sparse 6-neighbor lattice ball around a hollow 26-node source shell (zero prescribed bulk $1/r$, $1/b$, or $\ln b$ formulas). (a) Stationary radial activity profile at $T = 860$ on full ($0\%$ vacant, slope $-0.985$) and $20\%$-diluted (slope $-1.082$) graphs versus ideal $1/r$ scaling (dashed charcoal). (b) Lateral screen deflection shift versus impact parameter $b$ on the $20\%$-diluted vacuum, showing the combined clock-plus-ruler shift equals $1.997\times$ either $1\times$ channel (blue circles: clock; dashed amber squares: spatial ruler) against the column-gradient eikonal integral fit (dashed slate). (c) Polychromatic HOM Shapiro group delay on the $20\%$-diluted vacuum matching the finite-column $\operatorname{arsinh}$ curve (dashed teal; $R^2 = 0.98992$ plotted, $R^2 = 0.999991$ on the full $0\%$-vacant graph) alongside the zero-delay flat control (dashed slate).}
+\label{fig:4}
+\end{figure}
+
+Integrating the stationary integer field along each ray's midplane column ($C_m = \sum_z \Phi(x_m, y_m, z)$, filling isolated interior vacancies on diluted graphs by averaging present 6-neighbors and applying a separable $[1,2,1]\times [1,2,1]/16$ integer 2D smoothing stencil prior to bilinear readout) feeds two algorithmically distinct channels into the optical chord propagator Eq.~\eqref{eq:propagator}—a \emph{spatial-ruler path stretch} $\Delta r_m$ and a \emph{dispersionless clock-tick delay} $\Delta c_m$—coupled with equal $1{:}1$ isotropic weak-field GR weight ($\gamma_{\mathrm{PPN}} = 1$, corresponding to the weak-field gravitational effective refractive index $n_{\mathrm{eff}}(\mathbf{x}) \approx 1 + 2|\Phi(\mathbf{x})|/c^2$ \citep{MTW1973,Will2014}, the gravitational counterpart of Gordon's optical metric \citep{Gordon1923}):
+\begin{align}
+  \Delta r_m &= \left\lfloor \frac{C_m\,\alpha_{\mathrm{num}}\,t_0}{A_{\mathrm{ref}}\,2^s} \right\rfloor, \qquad
+  \Delta c_{m,0} = \left\lfloor \frac{\Delta r_m + t_0/2}{t_0} \right\rfloor, \nonumber\\
+  \Delta c_m &= \left\lfloor \frac{\Delta c_{m,0}\,\Lambda_{\mathrm{fp},0} + \lfloor \Lambda_{\mathrm{fp}}/2 \rfloor}{\Lambda_{\mathrm{fp}}} \right\rfloor, \qquad
+  c_{\mathrm{eff}} = \left(\left\lfloor \frac{N_t\,((r + \Delta r_m) \bmod \Lambda_{\mathrm{fp}})}{\Lambda_{\mathrm{fp}}} \right\rfloor + \Delta c_m\right) \bmod N_t,
+  \label{eq:grav_coupling}
+\end{align}
+where $N_t = 64$ is the discrete clock tick count of Eq.~\eqref{eq:propagator}, $\Lambda_{\mathrm{fp},0}$ and $\Lambda_{\mathrm{fp}}$ are the reference and query wavelength fixed-point pitches, $t_0 = \Lambda_{\mathrm{fp},0}/N_t$ is one reference clock tick, and $(\alpha_{\mathrm{num}}, 2^s, A_{\mathrm{ref}})$ sets the integer coupling scale. Because $\Delta r_m$ stretches chord lengths prior to tick quantization while $\Delta c_m$ shifts integer ticks directly, comparing single-channel and combined runs tests genuine discrete eikonal additivity (Fig.~\ref{fig:4}(b,c) and Table~\ref{tab:bench}):
+
+\textbf{Dual-channel light deflection.} On the 20\%-diluted vacuum across impact parameters $b = 6$--$20\,a_0$ ($200{,}000$ photons per beam on a $\pm 120\lambda$ screen), combining clock and ruler channels bends light by a mean ratio of $1.9971\times$ either channel alone (range $1.987$--$2.013\times$, clock--ruler discrepancy $1.28\%$, transverse wave-packet momentum match to the column-gradient Ehrenfest integral within $5.12\%$, $R^2 = 0.9840$--$0.9965$ across four dilution seeds; full-graph smooth-column gradient $R^2 = 0.99999$).
+
+\textbf{Polychromatic Shapiro group delay.} Sending 16-wavelength Hong--Ou--Mandel photon pairs ($40{,}000$ pairs per point) past the 20\%-diluted shell measures the gravitational group delay \citep{Shapiro1964} across $b = 5$--$20\,a_0$, verifying a $1.9975\times$ combined-to-single ratio (clock--ruler discrepancy $0.27\%$, flat control residual $0.00019\lambda_0$) that tracks the finite-column $\operatorname{arsinh}$ integral to $R^2 = 0.98992$ on the plotted 20\%-diluted graph (dipping slightly at $b = 20\,a_0$ from the $B < 0$ boundary over-drainage) and $R^2 = 0.999991$ on the full 0\%-vacant graph.
+
+\textbf{Gravitational quantum phase and 3D caustics.} Placing double and triple slits inside the emergent gradient produces a linear photonic COW-type gravitational phase shift (the massless optical-path analogue of the massive-neutron Colella--Overhauser--Werner interferometric phase \citep{COW1975}; $R^2 = 1.00000$, span $2.438\;\mathrm{rad}$, $0.28\%$ theory error, $\min V = 0.981$) while preserving exact raw three-slit $\kappa_3 = 0$ ($|\kappa_3|_{\mathrm{flux}} = 0.00331$). Behind a tapered axisymmetric $r \le 30\,a_0$ shell ($10^6$ photons), light focuses onto an on-axis $J_0^2$ gravitational caustic ringed by a concentric first diffraction halo, reaching a focus gain of $12.65\times$ on full graphs (ring azimuthal coefficient of variation $\mathrm{CV} = 0.0062$) and $15.03\times$ on a 20\%-diluted vacuum ($\mathrm{CV} = 0.0214$), with zero core leakage versus unnormalized squared core amplitude $1.12\times 10^{15}$ in the unshielded control.
+
+\section{Disorder, Sub-Wavelength Waveguides, and Curved Vector Optics}
+\label{sec:unification}
+
+A robust physical model must allow its separate mechanisms to operate together without breaking one another. We therefore couple all four ingredients inside one exact-integer pipeline: live bond-percolation disorder, emergent $1/r$ gravitational curvature, thick sub-wavelength waveguides, and two-component spin-1 optics.
+
+\subsection{Percolation Decoherence on Flat and Curved Holographic Shells}
+
+To incorporate stochastic disorder directly into the optical stage, we link aperture ports through a 1D ambient bond chain with survival probability $p_{\mathrm{bond}} \in [0,1]$ \citep{BroadbentHammersley1957,StaufferAharony1994}. On each shot, every bond draws a deterministic integer resistance threshold $u_e \in [0, 2^{24})$ via an invertible 60-bit Feistel bijection and opens whenever $u_e < \lfloor p_{\mathrm{bond}}\,2^{24}\rfloor$. Coupling open clusters monotonically across $p_{\mathrm{bond}}$ through shared thresholds mirrors the random-threshold representation linking Bernoulli bond percolation to classical and inertial invasion-percolation fronts \citep{WilkinsonWillemsen1983,ChayesChayesNewman1985,KayalarErzan1999}: ports within the same connected cluster sum their Gaussian-integer amplitudes coherently, while disconnected clusters add incoherently (contrasting with coherent unitary link-phase scattering networks \citep{ChalkerCoddington1988}).
+
+On flat stages, live per-shot streaming matches prefix-cached routing bit-for-bit using only $\sim 10\;\mathrm{KiB}$ peak memory ($c_H = 0.473$--$0.485 < 1.0$), driving smooth coherence decay ($R^2 = 0.9992$ against the inter/intra-slit coherence ratio; $0.9949$ against raw inter-slit theory) as optimal-transport rerouting drops continuously from $32.23\%$ at $p_{\mathrm{bond}} = 1$ to $0.00\%$ at $p_{\mathrm{bond}} = 0$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_curved_percolation_and_sorkin.png}
+\caption{Curved-space live bond percolation and three-slit Sorkin test on the stationary $1/r$ midplane. (a)--(c) Locked raw photon counts showing exact $2.0000\times$ flux doubling, coherent gravitational fringe shift (vermilion) relative to the flat reference (dashed blue), and the smooth decohered $p_{\mathrm{bond}} = 0$ envelope (dotted teal). (d) Factor-of-two curved-space deflection versus impact parameter $b$ ($1.972$--$2.036\times$). (e) Exact curved three-slit $|\kappa_3|$ across $p_{\mathrm{bond}}$ on a log scale ($\pm 90\lambda$ window): solid blue bars show quota-routed cluster $|\kappa_3|_{\mathrm{flux}}$ (raw algebraic $\kappa_3 = 0$, staying strictly below $0.005$), while hatched vermilion bars show the raw algebraic mask-dependent series-bond control normalized to coherent $I_{ABC}$ flux (rising to $0.320$).}
+\label{fig:5}
+\end{figure}
+
+Layering this live percolation router onto the emergent $1/r$ gravitational midplane (using discrete photon-quota granularity $2048$ per percolation cluster for curved COW/lensing runs and $1024$ for exact curved Sorkin enumeration, Fig.~\ref{fig:5}) preserves exact $2.0000\times$ flux doubling and streaming parity while smoothly interpolating between curved-space interference and classical transport. At $p_{\mathrm{bond}} = 1$, coherent fringes shift linearly across the gravitational gradient (COW $R^2 = 0.99976$, span $2.441\;\mathrm{rad}$, $0.040\%$ theory error, $\min V = 0.986$); lowering $p_{\mathrm{bond}}$ from $1.0$ to $0.0$ relaxes visibility smoothly from $0.957$ down to $0.005$ while live Keep-and-Slide rerouting falls from $29.26\%$ to $0.00\%$. Gravitational lensing remains at $1.972$--$2.036\times$ across $b = 6$--$20\,a_0$ (eikonal $R^2 = 0.99834$) and at $2.006$--$2.015\times$ at $b = 9\,a_0$ as $p_{\mathrm{bond}}$ falls from $1.00$ to $0.90$, before fading to $-0.022\lambda$ once phase links sever completely ($p_{\mathrm{bond}} = 0$). That vanishing bend at $p_{\mathrm{bond}} = 0$ reflects sub-wavelength decoherence: severing every bond shrinks the coherence patch down to individual ports of width $a_0 = \lambda/4$, erasing the local Huygens wavefront gradient required for eikonal refraction (unlike incoherent thermal starlight, whose transverse coherence patch remains much larger than $\lambda$ and therefore bends at the full $2\times$ angle). Across curved-space flux-complete detector windows ($\pm 75\lambda, \pm 90\lambda, \pm 120\lambda$ at distance $24\lambda$), exact cluster-quota enumeration keeps $|\kappa_3|_{\mathrm{flux}} \le 0.00471 < 0.005$ (raw algebraic $\kappa_3 = 0$; live $360{,}000$-shot $\chi^2/\mathrm{dof} = 1.222$), whereas a deliberately mask-dependent series-bond control rises to $0.3203$ (Fig.~\ref{fig:5}(e)). On flat stages, all 11 flux-complete windows $\ge 75\lambda$ stay below $0.005$ (max $0.00378$), while narrow truncated windows ($< 75\lambda$) reach $0.01439$ due to boundary clipping.
+
+\subsection{Sub-Wavelength Waveguides, Circular Pores, and Curved Vector Erasure}
+
+When apertures are cut into thick opaque walls of thickness $w_z = 3\,a_0 = 0.75\lambda$, vector boundary conditions filter which waveguide modes can propagate \citep{Bethe1944,Marcuvitz1951,Takakura2001}. Inside a parallel-plate slit of width $a$, the electric field parallel to the plates ($E_\parallel$, labeled $\mathrm{TM}_z$ in 2D FDTD $z$-invariance convention and $\mathrm{TE}_1$ in waveguide propagation-axis convention) obeys Dirichlet boundary conditions and supports odd cavity modes $m = 1, 3, 5, 7$ that cut off abruptly below $a_c = \lambda/2$, whereas the orthogonal field ($E_\perp$, $\mathrm{TE}_z$) supports a cutoff-free TEM ($m = 0$) mode. Rather than emerging spontaneously from empty lattice cells, these thick-wall modal laws are encoded directly in pure signed 64-bit fixed-point arithmetic (Q12/Q16/Q20 integer square roots and truncated rational series for $e^{-x}$, $J_0$, and $J_2$). With $k_0 = 2\pi/\lambda$, Parseval odd-mode overlap weights $8/(m\pi)^2$ (capturing $94.96\%$ of total mode norm across $m \in \{1,3,5,7\}$, and imposing an uncoupled single-mode ceiling $8/\pi^2 \approx 0.8106$ for $0.5\lambda < a < 1.5\lambda$) combine with the Fabry--P\'erot, exact-cutoff, and evanescent transmission ratios:
+\begin{equation}
+  T_\parallel(a, w_z) = \sum_{m \in \{1,3,5,7\}} \frac{8}{(m\pi)^2}\, T_m(a, w_z), \qquad
+  T_m = \begin{cases}
+    \dfrac{4 k_0^2 k_{z,m}^2}{4 k_0^2 k_{z,m}^2 + (k_0^2 - k_{z,m}^2)^2 \sin^2(k_{z,m} w_z)}, & 2a > m\lambda,\\[1.5em]
+    \dfrac{4}{4 + (k_0 w_z)^2}, & 2a = m\lambda,\\[1.3em]
+    \dfrac{16 k_0^2 \kappa_m^2 e^{-2\kappa_m w_z}}{16 k_0^2 \kappa_m^2 e^{-2\kappa_m w_z} + (k_0^2 + \kappa_m^2)^2(1 - e^{-2\kappa_m w_z})^2}, & 2a < m\lambda,
+  \end{cases}
+  \label{eq:waveguide}
+\end{equation}
+where $k_{z,m} = \sqrt{k_0^2 - (m\pi/a)^2}$ and $\kappa_m = \sqrt{(m\pi/a)^2 - k_0^2}$ (in the integer kernel, propagating modes with $k_{z,m} w_z < \pi/8$ snap smoothly to the exact-cutoff middle branch). Blocked sub-cutoff photons are routed into the reflected ledger $N_{\mathrm{refl}}$ rather than discarded.
+
+\textbf{Cutoff suppression and wire-grid polarization.} Benchmarked against our unclamped dual-polarization C99 2D Yee Maxwell FDTD referee \citep{Yee1966,TafloveHagness2005} with exact 4-cell PEC vertex parity (giving $\mathrm{TM}_z$ and $\mathrm{TE}_z$ the identical 12-cell $= 0.75\lambda$ slab and aperture width, Table~\ref{tab:bench} and Fig.~\ref{fig:6}(a,b)), both models reflect more than $98.7\%$ of $E_\parallel$ below cutoff ($a = 0.3125\lambda$ to $0.4375\lambda$; all-7 $\mathrm{TM}_z$ RMSE $= 0.1351$, driven by the uncoupled Parseval $8/\pi^2 \approx 0.81$ single-mode ceiling versus FDTD entrance-corner mode matching and diffractive funneling peaking at $1.114$ near $a = 0.6875\lambda$). At $a = 0.3125\lambda$, integer $T_\parallel = 2.29\times 10^{-5}$ ($99.998\%$ reflected) compares with dual-pol FDTD $3.26\times 10^{-6}$, reflecting the 1D modal model's omission of 2D PEC entrance fringing. On far-field diffraction comparisons against the single-pol $\mathrm{TM}_z$ Yee solver (11-cell Dirichlet slab), multimode shaping outperforms a thin-slit uniform null on normalized far-field $L_1$ error at $1\lambda$ ($L_1 = 0.0187$ vs.\ $0.0644$) and $2\lambda$ ($0.0227$ vs.\ $0.0726$ single-mode and $0.0765$ null), and two identical $0.75\lambda$ throats double transmitted flux to $2.0000\times$ (FDTD $2.0010\times$). Pairing idealized passive $E_\perp$ ($T_\perp = 1$) with $E_\parallel$ at $a = 0.3125\lambda$ turns a single slit into a spin-1 wire-grid polarizer with $43{,}691\times$ extinction ($384{,}238\times$ in dual-pol FDTD, where diffractive funneling lifts $T_{\mathrm{TE}}$ to $1.253$), obeying Malus's law across all 49 angles ($R^2 = 1.000000$, zero rational Parseval error). At $a = 0.375\lambda$, a pair of sub-wavelength slits transmits two-slit TEM fringes with exact $2.0000\times$ area ($V = 0.999$) while reflecting $99.92\%$ of $E_\parallel$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_waveguides_and_quantum_eraser.png}
+\caption{Sub-wavelength waveguide confinement and curved-space vector quantum erasure. (a) Transmission through a thick $0.75\lambda$ parallel-plate slit comparing the Parseval odd-mode integer model (solid blue circles; $8/\pi^2 \approx 0.81$ single-mode ceiling) against the 12-cell 4-cell-parity dual-pol $\mathrm{TM}_z$ Yee FDTD referee (dashed vermilion squares; straight segments connect the 7 discrete slit widths, all-7 RMSE $= 0.1351$, with the horizontal dashed $T = 1.00$ geometric-optics reference). (b) Sub-wavelength ($a = 0.3125\lambda$) wire-grid polarizer Malus law across all 49 angles ($R^2 = 1.000000$ for open vermilion integer markers, wide sky-blue exact $\cos^2\theta$, and dashed navy normalized dual-pol Yee FDTD). (c) Bicubically upsampled $65\times 65$ far-field intensity of right-circularly polarized light exiting a single-mode $D = 2.6\,a_0$ circular $\mathrm{TE}_{11}$ pore ($99.86\%$ purity, $\mathrm{CV}_{32} = 0.0155$). (d) Central row of the curved-space 3D quantum eraser (normalized to the unmarked interference peak): halved physical $+45^\circ$ (vermilion circles) and $-45^\circ$ (dashed blue squares) intensities sum identically to the marked which-way envelope (dashed teal).}
+\label{fig:6}
+\end{figure}
+
+\textbf{Trigonometric-free 3D circular pores.} Piercing a hollow-brick wall with a circular pore of diameter $D$ (radius $R_{\mathrm{pore}} = D/2$) separates the fundamental vector $\mathrm{TE}_{11}$ mode (cutoff $2.344\,a_0$, root $j'_{1,1} \approx 1.841184$) from $\mathrm{TM}_{01}$ ($3.062\,a_0$). Across aperture offset $(x,y)$ ($r^2 = x^2+y^2$, $u = j'_{1,1} r / R_{\mathrm{pore}}$), rational Gaussian-integer angle doubling evaluates the full $2\times 2$ Cartesian $\mathrm{TE}_{11}$ Jones matrix without trigonometric calls:
+\begin{equation}
+  \mathbf{M}_{\mathrm{TE}_{11}}(x, y) = \frac{1}{2}
+  \begin{pmatrix}
+    J_0(u) + J_2(u)\dfrac{x^2 - y^2}{r^2} & J_2(u)\dfrac{2xy}{r^2} \\[0.9em]
+    J_2(u)\dfrac{2xy}{r^2} & J_0(u) - J_2(u)\dfrac{x^2 - y^2}{r^2}
+  \end{pmatrix},
+  \label{eq:te11}
+\end{equation}
+with removable origin limit $\mathbf{M}_{\mathrm{TE}_{11}}(0, 0) = \frac{1}{2}\mathbf{I}_2$ (since $J_2(0) = 0$). Because $(x^2-y^2)^2 + (2xy)^2 = r^4$ identically, right-circularly polarized (RCP) transmission is rotation-invariant up to discrete sampling. Inside the single-mode window at $D = 2.6\,a_0$ (Fig.~\ref{fig:6}(c)), $\mathrm{TE}_{11}$ transmits $58.82\%$ versus $0.91\%$ for $\mathrm{TM}_{01}$, preserving polarization purity at $99.88\%$ ($H$, $99.998\%$ on-axis), $99.98\%$ ($+45^\circ$), and $99.86\%$ (RCP) with 32-sector isotropy $\mathrm{CV}_{32} = 0.0155$ ($0.0238$ at $D = 6.0\,a_0$ vs.\ $0.2284$ for a square pore), zero core leakage, and $c_H = 0.5011$.
+
+\textbf{Curved-space spin-1 lensing and 3D quantum erasure.} Propagating two-component spin-1 photons across the emergent 26-node $1/r$ lens yields a $12.59\times$ focus gain with exact zero spurious gravitational birefringence across all $4{,}225$ pixels, reflecting the isotropic scalar weak-field coupling. In a curved-space 3D two-pinhole quantum eraser ($10^6$ photons, exact 120-bit polarizing beam splitter accounting, Fig.~\ref{fig:6}(d)), which-way marking drops visibility from $0.998$ to $0.000$, while diagonal $\pm 45^\circ$ erasure restores gravitationally shifted fringes ($V = 0.998$ and $0.999$, COW shift $-2.388\;\mathrm{rad}$) whose unnormalized raw weights sum identically to the marked envelope (routed count residual $\mathrm{TV}_{\mathrm{recomb}} = 0.000514$).
+
+\begin{table}[tbp]
+\centering
+\caption{Unified benchmarks of the exact-integer holographic photon framework against analytical continuum optics and unclamped C99 2D Yee Maxwell FDTD simulations.}
+\label{tab:bench}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Physical System & Primary Observable & Integer Model & Reference / Control & Residual / Margin \\
+\midrule
+$512^2$ circular Airy ($10^7$ ph.) & 1st / 2nd bright ring & 1.747\% / 0.413\% & Exact Airy: 1.750\% / 0.416\% & 32-sector aniso.\ 0.699\% \\
+3D Arago--Poisson disc & $I(0)/I_{\mathrm{open}}$ & 0.832 & 80-digit Sommerfeld: 0.841 & Radial RMSE 0.0047 \\
+Two-photon HOM ($+0.75\lambda_0$) & Boson coincidence & 0.1248 & Exact analytic: 0.12481 & $B(0)=0$, $F(0)=1$ \\
+Entangled Bell--CHSH & $S$ ($\eta = 100\%$) & $478/169 = 2.82840$ & Tsirelson $2\sqrt{2} = 2.82843$ & Zero signaling drift \\
+Weak-field lensing (20\% vac.) & $2\times / 1\times$ deflection & $1.9971\times$ & GR isotropic $\gamma=1$: $2\times$ & Clock vs.\ ruler 1.28\% \\
+Polychromatic Shapiro delay & $\Delta z$ vs.\ $\operatorname{arsinh}$ & $1.9975\times$ & Full-graph fit $R^2 = 0.999991$ & 20\% vac.\ $R^2 = 0.98992$ \\
+Curved 3-slit Sorkin ($\ge 75\lambda$) & Max $|\kappa_3|_{\mathrm{flux}}$ & 0.00471 & Series control: 0.3203 & Raw algebraic $\kappa_3 = 0$ \\
+$3\,a_0$ slit ($a = 0.3125\lambda$) & $E_\perp / E_\parallel$ extinction & $43{,}691\times$ & Dual-pol Yee: $384{,}238\times$ & Dual-pol RMSE 0.1351 \\
+Wire-grid Malus (49 angles) & Fit $R^2$ vs.\ $\cos^2\theta$ & 1.000000 & Dual-pol Yee: 1.000000 & Parseval diff $= 0$ \\
+$3\,a_0$ pore ($D = 2.6\,a_0$) & RCP retention & 99.86\% & 80-digit $J_0, J_2$: $3.4\times 10^{-5}$ & $\mathrm{CV}_{32} = 0.0155$ \\
+Curved 3D quantum eraser & Marked $V$ / raw sum & $V = 0.000$; diff $= 0$ & $V_{+45} = 0.998$, $V_{-45} = 0.999$ & $\mathrm{TV}_{\mathrm{recomb}} = 0.000514$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Scope Limitations}
+\label{sec:discussion}
+
+Insisting on strict conservation, pure integer arithmetic, and holographic boundary sparsity yields three general lessons for discrete physical modeling.
+
+First, continuum real numbers and dense three-dimensional bulk grids are far less essential for massless light than conventional formulations suggest. A 64-tick circle in the Gaussian integers, paired with $O(L_{\mathrm{box}}^2)$ hollow boundary shells and optimal-transport routing, reproduces the broad phenomenology of massless photons—from $512\times 512$ Airy diffraction and two-photon coalescence to sub-wavelength waveguide cutoffs and $1/r$ gravitational lensing—in exact integer arithmetic.
+
+Second, the points of failure are just as informative as the successes. Seeing pure combinatorial cancellation run into the Galois twin-phasor obstruction, observing static non-crossing inverse-CDF trajectories introduce a $43.6\%$ total-variation midline-wall artifact even without interference, and watching Pearle's efficiency-loophole model fail strict photon conservation separate mathematical convenience from irreducible physical structure.
+
+Third, emergent long-range laws are resilient to microscopic disorder. A local integer Laplacian on a sparse, boundary-sourced graph not only relaxes into a stationary $1/r$ gravitational potential without any prescribed bulk inverse-distance law, it continues to do so even when $20\%$ to $30\%$ of the vacuum nodes are missing.
+
+To keep every claim transparent and falsifiable, we record nine explicit scope boundaries of the present framework:
+
+\begin{enumerate}
+  \item \textbf{Machine-checked theorems versus continuum benchmarks:} Discrete conservation, rotor symmetries, Galois-breaking, Sorkin bilinearity, circular-pore angle invariance, and overflow bounds are formally proved in Lean~4 (90 sorry-free public declarations across 5 modules combining unique core theorems and per-milestone checks; Lean certifies TV optimality of Theorem~\ref{thm:transport} while 1D $W_1$ optimality follows from monotone matching). Optical diffraction (RS1), weak-field eikonal bending, and waveguide mode coupling are validated numerically against 80-digit \texttt{mpmath} integrals and unclamped C99 2D Yee Maxwell FDTD solvers rather than claimed as proofs of continuum QED or full PDE existence.
+  \item \textbf{Optimal transport in 1D:} Theorem~\ref{thm:transport} establishes simultaneous total-variation and unlabeled 1D Wasserstein-1 optimality for Keep-and-Slide on 1D detector screens (asymptotic ideal limit $1/\pi \approx 31.83\%$, benchmark $31.24\%$). Multi-dimensional optimal transport on 2D screens is not claimed as globally $W_1$-optimal here.
+  \item \textbf{Sorkin detector-window completeness:} Raw unnormalized $\kappa_3$ vanishes identically under mask-independent port ownership. Count-normalized $|\kappa_3|_{\mathrm{flux}}$ remains below $0.005$ across all flux-complete windows $\ge 75\lambda$ (up to $0.00378$ flat and $0.00471$ curved), whereas narrow truncated windows ($< 75\lambda$) inflate to $0.01439$ under closed-screen quota renormalization. Similarly, on flux-incomplete windows in the curved COW check ($79.5\%$ captured) and circular pore ($37.3\%$ captured at $D = 2.6\,a_0$), the closed-screen router apportions $N_{\mathrm{tx}}$ across the captured window rather than assigning escaping rays to $N_{\mathrm{outside}}$.
+  \item \textbf{Shot-stream ordering versus i.i.d.\ sampling:} Exact finite-horizon batch closure uses a deterministic coprime affine golden-ratio stride over the $N_{\mathrm{tx}}$ Hamilton quota slots (low-discrepancy ordering without replacement), whereas fresh-chamber first-25 checks use genuine i.i.d.\ sampling with replacement and live bond-percolation streams use a stateless 60-bit Feistel bijection truncated to 24 bits as a counter-mode integer PRNG for independent with-replacement bond thresholds and cluster tickets.
+  \item \textbf{Spin-1 norm weights and nonlocal entanglement:} The mixed-polarization three-slit check uses incident flux weights $(1,2,2)$ matching the squared norms of unnormalized integer basis vectors $(1,0)$, $(1,1)$, and $(1,i)$. In two-arm Bell--CHSH routing ($S = 478/169$), spatial envelopes factor cleanly into $O(M_A + M_B)$ storage while joint polarization correlations remain necessarily nonlocal at the emission Gram root, consistent with Bell's theorem.
+  \item \textbf{Localized 3D CSR gravity ball and static weak-field scope:} While optical propagation lives on $O(L_{\mathrm{box}}^2)$ hollow shells, the static $1/r$ gravitational potential relaxes on a localized $O(R_{\mathrm{ball}}^3)$ sparse-CSR lattice ball ($R_{\mathrm{ball}} = 34\,a_0$, $c_H < 1$ inside the larger optical stage box) with an outer Robin radiation boundary discretizing the exterior $1/r$ condition. Equal clock-and-ruler coupling ($\gamma_{\mathrm{PPN}} = 1$, zero on-axis birefringence without Kerr frame-dragging) is an isotropic weak-field GR input rather than dynamical spin-2 Einstein backreaction.
+  \item \textbf{Fixed-point waveguide and Bessel evaluation:} Thick-wall waveguide cutoffs (Eq.~\ref{eq:waveguide}) and circular-pore $\mathrm{TE}_{11}$ Jones matrices (Eq.~\ref{eq:te11}) are evaluated via Q-scaled fixed-point integer polynomials and truncated series of continuum Marcuvitz/Bessel formulas rather than emerging spontaneously from empty lattice bricks.
+  \item \textbf{Waveguide comparisons and modal completeness:} Above cutoff, the integer odd-mode model clearly outperforms thin-slit nulls against FDTD ($1\lambda$: $L_1 = 0.0187$ vs.\ $0.0644$; $2\lambda$: $0.0227$ vs.\ $0.0765$); near cutoff ($0.75\lambda$), the thin null sits slightly closer ($0.0185$ vs.\ $0.0288$), and dual-pol all-7 $\mathrm{TM}_z$ RMSE is $0.1351$ due to the uncoupled $8/\pi^2 \approx 0.81$ single-mode Parseval ceiling versus unclamped FDTD diffractive funneling ($1.114$ at $0.6875\lambda$, and $1.253$ for $\mathrm{TE}_z$ at $0.3125\lambda$). Passive $E_\perp$ transmission is idealized to $T_\perp = 1$, the dual-pol FDTD Malus curve is linearly superposed and normalized by $1.253$, and sub-cutoff $\mathrm{TE}_1$ uses unit-peak modal scaling calibrated for wire-grid extinction. For circular pores, the $2\times 2$ $\mathrm{TE}_{11}$ tensor is physically complete in the single-mode window $2.344 < D < 3.062\,a_0$, while larger diameters ($D = 4, 6\,a_0$) probe $\mathrm{TE}_{11}$ far-field isotropy alone.
+  \item \textbf{Physical boundary beyond massless photons:} Massive matter ($m > 0$), spin-$1/2$ fermions with $720^\circ$ $\mathrm{SU}(2)$ holonomy, $\mathrm{U}(1)$ Aharonov--Bohm phase, many-body Pauli exclusion, stimulated boson lasing, and dynamical backreacting gravitational radiation lie outside this massless-photon foundation and remain open directions for future work.
+\end{enumerate}
+
+\subsection*{Code, Data, and Formal Verification Availability}
+
+The complete MIT-licensed \texttt{helix-percolation} codebase comprises five pure-integer Numba core modules in \texttt{src/} (all passing AST allowlist and zero-float typemap checks, with all 33 public compiled kernels—56 \texttt{@njit} functions including private helpers—of the live waveguide-percolation and capstone unification cores verified free of floating-point LLVM IR instructions across the 13-opcode plus \texttt{float}/\texttt{double} scan), 10 reproducible JSON datasets in \texttt{data/}, and standalone C99 2D $\mathrm{TM}_z$ and dual-polarization $\mathrm{TM}_z/\mathrm{TE}_z$ Yee Maxwell FDTD solvers. Formal artifacts include 90 public sorry-free Lean~4.35.0 declarations \citep{Lean42021} across five modules in \texttt{formal/} (standard axioms only), mutant-checked Z3 \texttt{Int}/\texttt{BitVec(64)} overflow-bound scripts \citep{Z32008}, deterministic Hypothesis tests, and 80-digit \texttt{mpmath} references; the source repository is publicly available at \url{https://github.com/oncukayalar/helix-percolation}, with archival citation metadata provided in \texttt{CITATION.cff} and \texttt{.zenodo.json}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

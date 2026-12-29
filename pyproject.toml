@@ -1,0 +1,50 @@
+[project]
+name = "helix-percolation"
+version = "0.1.0"
+description = "Strict 1-in = 1-out holographic sparse-3D integer helical S1 bond-phase percolation with offline Lean 4 proofs"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Öncü Kayalar", email = "okayalar@proton.me" }]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2.1.0",
+    "scipy>=1.14.0",
+    "numba>=0.61.0",
+    "pillow>=11.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+]
+
+[project.urls]
+Repository = "https://github.com/oncukayalar/helix-percolation"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/helix_percolation"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008", "E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.179.0",
+    "mpmath>=1.3.0",
+    "sympy>=1.14.0",
+    "z3-solver>=5.5.0.0",
+]
