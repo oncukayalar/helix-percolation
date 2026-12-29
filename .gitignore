@@ -20,4 +20,5 @@ paper/*.fls
 paper/*.bbl
 paper/*.blg
 paper/*.toc
+paper/*.tar.gz
 AGENTS.md
