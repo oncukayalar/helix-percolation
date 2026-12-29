@@ -99,4 +99,4 @@ The standalone verifier checks Lean 4 automatically via PATH or ~/.local/bin/lea
 
 Additional deep-dive reports: [docs/holographic_stage0_trilemma_and_tournament.md](docs/holographic_stage0_trilemma_and_tournament.md), [docs/holographic_optical_scaling_stages_1_to_3.md](docs/holographic_optical_scaling_stages_1_to_3.md), [docs/two_branch_duality_and_milestone5_audit.md](docs/two_branch_duality_and_milestone5_audit.md), and [docs/holographic_2d_surface_phase_and_guard_gates.md](docs/holographic_2d_surface_phase_and_guard_gates.md).
 
-Released under the [MIT License](LICENSE). Citation metadata is provided in [CITATION.cff](CITATION.cff).
+Released under the [MIT License](LICENSE). Permanently archived on Zenodo at [10.5281/zenodo.25764451](https://doi.org/10.5281/zenodo.25764451), with citation metadata in [CITATION.cff](CITATION.cff).

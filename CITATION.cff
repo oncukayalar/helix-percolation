@@ -4,6 +4,7 @@ title: "Discrete Integer Optics and Sparse-Graph 1/r Gravity: Holographic Bounda
 version: "0.1.0"
 date-released: "2026-12-29"
 license: "MIT"
+doi: "10.5281/zenodo.25764451"
 repository-code: "https://github.com/oncukayalar/helix-percolation"
 authors:
   - given-names: "Öncü"
